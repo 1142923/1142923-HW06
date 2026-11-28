@@ -1,0 +1,124 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "1142923 HW06 - 7-ELEVEN 井字棋";
+}
+
+@Html.AntiForgeryToken()
+
+<script>
+    window.TTT_INITIAL = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        board = Model.InitialBoard,
+        status = Model.InitialStatus,
+        gameOver = Model.InitialGameOver,
+        winningLine = Model.InitialWinningLine,
+        playerWins = Model.InitialPlayerWins,
+        computerWins = Model.InitialComputerWins,
+        draws = Model.InitialDraws
+    }));
+</script>
+
+<div class="stripe-bar" aria-hidden="true">
+    <span class="s-red"></span><span class="s-orange"></span><span class="s-green"></span>
+</div>
+
+<header class="signboard">
+    <div class="signboard-inner">
+        <div class="logo-star" aria-hidden="true"></div>
+        <div class="logo-text" aria-label="7-ELEVEN">
+            <span class="logo-7">7</span><span class="logo-dash">-</span><span class="logo-eleven">ELEVEN</span>
+        </div>
+        <div class="logo-sub">統一超商 · 24 小時不打烊 · HW06</div>
+    </div>
+</header>
+
+<main class="store">
+    <section class="intro">
+        <p class="eyebrow">HOMEWORK 06 &nbsp;/&nbsp; STUDENT ID 1142923</p>
+        <h1>1142923 HW06 <span class="h1-sub">井字棋大挑戰</span></h1>
+        <p class="lead">
+            你先手 <b class="x-color">✕</b>，電腦後手 <b class="o-color">○</b>。
+            店員使用 <strong>Minimax</strong> 完美策略，<strong>保證不敗</strong> —— 你有辦法逼平嗎？
+        </p>
+    </section>
+
+    <section class="scoreboard" aria-label="戰績看板">
+        <div class="score-card score-player">
+            <div class="score-icon">✕</div>
+            <div class="score-label">你</div>
+            <div class="score-number" id="playerWins">0</div>
+            <div class="score-foot">勝場</div>
+        </div>
+        <div class="score-card score-draw">
+            <div class="score-icon">＝</div>
+            <div class="score-label">平手</div>
+            <div class="score-number" id="draws">0</div>
+            <div class="score-foot">最佳結果</div>
+        </div>
+        <div class="score-card score-computer">
+            <div class="score-icon">○</div>
+            <div class="score-label">7-ELEVEN</div>
+            <div class="score-number" id="computerWins">0</div>
+            <div class="score-foot">勝場</div>
+        </div>
+    </section>
+
+    <section class="play-area">
+        <div class="board-column">
+            <div class="status-bar" id="statusBar" aria-live="polite">
+                <span class="status-light" aria-hidden="true"></span>
+                <span id="statusText">正在準備開店…</span>
+            </div>
+
+            <div class="board" id="board" role="grid" aria-label="井字棋棋盤">
+                <button class="cell" type="button" data-cell="0" role="gridcell" aria-label="第 1 格"></button>
+                <button class="cell" type="button" data-cell="1" role="gridcell" aria-label="第 2 格"></button>
+                <button class="cell" type="button" data-cell="2" role="gridcell" aria-label="第 3 格"></button>
+                <button class="cell" type="button" data-cell="3" role="gridcell" aria-label="第 4 格"></button>
+                <button class="cell" type="button" data-cell="4" role="gridcell" aria-label="第 5 格"></button>
+                <button class="cell" type="button" data-cell="5" role="gridcell" aria-label="第 6 格"></button>
+                <button class="cell" type="button" data-cell="6" role="gridcell" aria-label="第 7 格"></button>
+                <button class="cell" type="button" data-cell="7" role="gridcell" aria-label="第 8 格"></button>
+                <button class="cell" type="button" data-cell="8" role="gridcell" aria-label="第 9 格"></button>
+                <div class="win-line" id="winLine" aria-hidden="true"></div>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" type="button" id="newGameBtn">
+                    <span aria-hidden="true">🔄</span> 新遊戲（你先手）
+                </button>
+                <button class="btn btn-ghost" type="button" id="resetScoreBtn">
+                    重置戰績
+                </button>
+            </div>
+        </div>
+
+        <aside class="side-column">
+            <div class="tip-card">
+                <div class="tip-head"><span aria-hidden="true">🛒</span> 購物小提醒</div>
+                <ul>
+                    <li>你永遠是 <b class="x-color">先手 ✕</b></li>
+                    <li>電腦是 <b class="o-color">後手 ○</b>，永不敗</li>
+                    <li>三格連成一線即獲勝</li>
+                    <li>遇到完美店員，<strong>平手就是勝利</strong>！</li>
+                </ul>
+            </div>
+            <div class="open-badge" aria-hidden="true">
+                <span>OPEN</span><strong>24H</strong><small>全年無休</small>
+            </div>
+        </aside>
+    </section>
+</main>
+
+<div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+        <span>★ 歡迎光臨 7-ELEVEN 井字棋大挑戰 ★ 你先手、電腦後手、保證不敗 ★ 連成三格便利商店就送你一聲恭喜 ★ 1142923 HW06 ★</span>
+        <span>★ 歡迎光臨 7-ELEVEN 井字棋大挑戰 ★ 你先手、電腦後手、保證不敗 ★ 連成三格便利商店就送你一聲恭喜 ★ 1142923 HW06 ★</span>
+    </div>
+</div>
+
+<footer class="store-footer">
+    <span>© 2026 1142923 · HW06 Tic-Tac-Toe</span>
+    <span class="footer-stripe" aria-hidden="true"></span>
+    <span>ASP.NET Core Razor Pages · Minimax AI · 7-ELEVEN Theme</span>
+</footer>

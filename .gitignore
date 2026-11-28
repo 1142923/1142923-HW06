@@ -1,0 +1,19 @@
+## Ignore Visual Studio temporary files, build results, and user-specific files
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.dbmdl
+*.publishsettings
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## Logs
+*.log
+
+## OS files
+Thumbs.db
+.DS_Store
