@@ -336,8 +336,8 @@
     const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const isTwo = () => state.mode === 'two';
     const nameOf = (mark) => {
-        if (mark === 'X') return isTwo() ? '玩家 1（主治醫師）' : '主治醫師';
-        return isTwo() ? '玩家 2' : 'AI 住院醫師';
+        if (mark === 'X') return isTwo() ? '玩家 1（手術刀）' : '手術刀';
+        return isTwo() ? '玩家 2（病灶）' : '病灶';
     };
 
     function renderBoard(previousBoard) {

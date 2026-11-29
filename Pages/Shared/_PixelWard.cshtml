@@ -1,0 +1,57 @@
+@* 住院病房像素小動畫：點陣病房、巡房醫師、心電圖、點滴與心跳 *@
+<svg class="pixel-ward" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="wardTitle" shape-rendering="crispEdges">
+    <title id="wardTitle">住院病房像素動畫</title>
+
+    <rect x="0" y="0" width="240" height="80" fill="#eaf6f8" />
+    <g stroke="#bae6fd" stroke-width="1">
+        <path d="M0 20H240M0 40H240M0 60H240M40 0V80M80 0V80M120 0V80M160 0V80M200 0V80" />
+    </g>
+
+    <!-- 窗邊 -->
+    <rect x="10" y="8" width="38" height="26" fill="#dbeafe" stroke="#0b7285" stroke-width="2" />
+    <path d="M29 8V34M10 21H48" stroke="#0b7285" stroke-width="1" />
+    <rect class="ward-sun" x="14" y="12" width="6" height="6" fill="#22c55e" />
+
+    <!-- 心電圖監視器 -->
+    <rect x="8" y="44" width="42" height="22" fill="#041016" stroke="#0b7285" stroke-width="2" />
+    <polyline class="ward-ecg" pathLength="1" points="10,55 16,55 19,49 22,61 25,55 32,55 35,51 38,58 41,55 48,55" fill="none" stroke="#22c55e" stroke-width="2" />
+
+    <!-- 病床與病人 -->
+    <rect x="56" y="54" width="116" height="7" fill="#94a3b8" />
+    <rect x="60" y="61" width="7" height="12" fill="#64748b" />
+    <rect x="162" y="61" width="7" height="12" fill="#64748b" />
+    <rect x="68" y="40" width="84" height="14" fill="#22c55e" />
+    <rect x="68" y="40" width="84" height="3" fill="#16a34a" />
+    <rect x="60" y="34" width="12" height="12" fill="#fde68a" stroke="#0b7285" stroke-width="1" />
+    <rect x="63" y="38" width="2" height="2" fill="#0f172a" />
+    <rect x="68" y="38" width="2" height="2" fill="#0f172a" />
+
+    <!-- 點滴 -->
+    <rect x="190" y="16" width="2" height="48" fill="#64748b" />
+    <rect x="181" y="12" width="18" height="12" fill="#bae6fd" stroke="#0b7285" stroke-width="1" />
+    <path class="iv-drip" d="M190 24V38" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="2 3" />
+
+    <!-- 巡房醫師 -->
+    <g class="pixel-doctor">
+        <rect x="116" y="16" width="12" height="14" fill="#fff" stroke="#0b7285" stroke-width="1" />
+        <rect x="117" y="11" width="10" height="6" fill="#fde68a" />
+        <rect x="119" y="13" width="2" height="2" fill="#0f172a" />
+        <rect x="123" y="13" width="2" height="2" fill="#0f172a" />
+        <rect x="114" y="30" width="16" height="4" fill="#0b7285" />
+        <rect class="doc-leg-a" x="117" y="34" width="3" height="8" fill="#1e293b" />
+        <rect class="doc-leg-b" x="124" y="34" width="3" height="8" fill="#1e293b" />
+    </g>
+
+    <!-- 心跳 -->
+    <g class="pixel-heart">
+        <rect x="150" y="20" width="4" height="4" fill="#dc2626" />
+        <rect x="156" y="20" width="4" height="4" fill="#dc2626" />
+        <rect x="150" y="24" width="10" height="4" fill="#dc2626" />
+        <rect x="152" y="28" width="6" height="3" fill="#dc2626" />
+        <rect x="154" y="31" width="2" height="2" fill="#dc2626" />
+    </g>
+
+    <!-- 病歷季報表 -->
+    <rect x="214" y="52" width="18" height="20" fill="#fff" stroke="#0b7285" stroke-width="1" />
+    <path d="M217 58H229M217 62H229M217 66H225" stroke="#94a3b8" stroke-width="1" />
+</svg>

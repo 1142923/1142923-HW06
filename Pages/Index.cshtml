@@ -21,9 +21,12 @@
             <p class="lead">你是<b>主治醫師</b>，電腦是<b>AI 住院醫師</b>。切開棋盤、圈出病灶，在連成三格前完成這台手術。</p>
         </div>
 
-        <div class="pixel-strip" aria-hidden="true">
-            <span>SYSTEM READY</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-            <span>CASE #HW06</span>
+        <div class="ward-banner">
+            <partial name="_PixelWard" />
+            <div class="ward-caption">
+                <strong>WARD #HW06 · 住院觀察中</strong>
+                <span>主治醫師正在巡房，AI 住院醫師待命中。</span>
+            </div>
         </div>
 
         <section class="setup">
@@ -31,16 +34,16 @@
             <div class="mode-grid">
                 <a asp-page="/Game" asp-route-mode="single" class="mode-card main-mode">
                     <span class="mode-tag">★ 繳交模式 · 不敗 AI</span>
-                    <span class="mode-icons"><i class="icon-scalpel">✕</i><em>VS</em><i class="icon-lesion">○</i></span>
+                    <span class="mode-icons" aria-label="手術刀對病灶"><i class="icon-scalpel" aria-hidden="true"></i><em>VS</em><i class="icon-lesion" aria-hidden="true"></i></span>
                     <strong>主治醫師 vs AI 住院醫師</strong>
-                    <small>你先手 ✕（手術刀） · AI 後手 ○（病灶圈選） · Minimax 完美防守</small>
+                    <small>你先手（手術刀） · AI 後手（病灶） · Minimax 完美防守</small>
                     <span class="mode-cta">進入手術室 ▶</span>
                 </a>
                 <a asp-page="/Game" asp-route-mode="two" class="mode-card">
                     <span class="mode-tag">＋ 加值模式</span>
-                    <span class="mode-icons"><i class="icon-scalpel">✕</i><em>VS</em><i class="icon-scalpel">✕</i></span>
+                    <span class="mode-icons" aria-label="兩把手術刀"><i class="icon-scalpel" aria-hidden="true"></i><em>VS</em><i class="icon-scalpel" aria-hidden="true"></i></span>
                     <strong>雙人同機會診</strong>
-                    <small>玩家 1 先手 ✕ · 玩家 2 後手 ○ · 同一台裝置輪流操作</small>
+                    <small>玩家 1 先手手術刀 · 玩家 2 後手病灶 · 同一台裝置輪流操作</small>
                     <span class="mode-cta ghost">開始會診 ▶</span>
                 </a>
             </div>

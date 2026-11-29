@@ -104,7 +104,7 @@ public class GameModel : PageModel
         Mode = mode == GameService.Two ? GameService.Two : GameService.Single,
         Status = mode == GameService.Two
             ? "玩家 1（主治醫師）先手，請下刀。"
-            : "主治醫師先手（✕）。AI 住院醫師待命。"
+            : "主治醫師先手（手術刀）。AI 住院醫師待命。"
     };
 
     private static string ResultLabel(GameState state)
