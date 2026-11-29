@@ -1,0 +1,79 @@
+@page
+@model GameModel
+@{
+    ViewData["Title"] = "1142923 HW06 - 遊戲中";
+}
+
+@Html.AntiForgeryToken()
+
+<script>
+    window.TTT_INITIAL = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new {
+        board = Model.Current.Board,
+        status = Model.Current.Status,
+        turn = Model.Current.Turn.ToString(),
+        gameOver = Model.Current.GameOver,
+        winner = Model.Current.Winner,
+        winningLine = Model.Current.WinningLine,
+        mode = Model.Current.Mode,
+        lastMove = Model.Current.LastMove,
+        lastAiMove = Model.Current.LastAiMove,
+        singlePlayerWins = Model.Stats.SinglePlayerWins,
+        singleComputerWins = Model.Stats.SingleComputerWins,
+        singleDraws = Model.Stats.SingleDraws,
+        twoPlayer1Wins = Model.Stats.TwoPlayer1Wins,
+        twoPlayer2Wins = Model.Stats.TwoPlayer2Wins,
+        twoDraws = Model.Stats.TwoDraws
+    }));
+</script>
+
+<div class="vhs-shell">
+    <div class="vhs-label compact">
+        <div class="tape-brand">VHS <span>SP</span></div>
+        <div class="tape-title">PLAYING — TIC TAC TOE</div>
+        <div class="tape-meta">1142923 · HW06</div>
+    </div>
+
+    <div class="vhs-screen game-screen">
+        <div class="osd-top">
+            <span class="blink">▶ PLAY</span>
+            <span id="timecode">00:00:00</span>
+            <span class="osd-mode" id="modeLabel">@(Model.Current.Mode == "two" ? "2P MODE" : "1P MODE")</span>
+        </div>
+
+        <div class="status-bar" id="statusBar" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">@Model.Current.Status</span>
+        </div>
+
+        <div class="board-wrap">
+            <div class="board" id="board" role="grid" aria-label="井字棋棋盤">
+                <button class="cell" type="button" data-cell="0" role="gridcell" aria-label="第 1 格"></button>
+                <button class="cell" type="button" data-cell="1" role="gridcell" aria-label="第 2 格"></button>
+                <button class="cell" type="button" data-cell="2" role="gridcell" aria-label="第 3 格"></button>
+                <button class="cell" type="button" data-cell="3" role="gridcell" aria-label="第 4 格"></button>
+                <button class="cell" type="button" data-cell="4" role="gridcell" aria-label="第 5 格"></button>
+                <button class="cell" type="button" data-cell="5" role="gridcell" aria-label="第 6 格"></button>
+                <button class="cell" type="button" data-cell="6" role="gridcell" aria-label="第 7 格"></button>
+                <button class="cell" type="button" data-cell="7" role="gridcell" aria-label="第 8 格"></button>
+                <button class="cell" type="button" data-cell="8" role="gridcell" aria-label="第 9 格"></button>
+                <div class="win-line" id="winLine" aria-hidden="true"></div>
+                <div class="tracking" aria-hidden="true"></div>
+            </div>
+        </div>
+
+        <div class="game-stats" id="gameStats">
+            <div><span id="statA">0</span><small id="statALabel">你</small></div>
+            <div><span id="statD">0</span><small>平手</small></div>
+            <div><span id="statB">0</span><small id="statBLabel">控制中心</small></div>
+        </div>
+
+        <div class="controls">
+            <button class="vhs-btn" type="button" id="newGameBtn">⟲ 重新錄影</button>
+            <a class="vhs-btn ghost" asp-page="/Index">◀ 回設定</a>
+            <button class="vhs-btn sound-btn" type="button" id="soundToggle">🔊 音效：開</button>
+            <button class="vhs-btn ghost small" type="button" id="resetStatsBtn">清空戰績</button>
+        </div>
+    </div>
+
+    <div class="vhs-bottom">TRACKING ────── SP ────── 1142923 / HW06</div>
+</div>
