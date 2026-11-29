@@ -1,7 +1,7 @@
 @page
 @model GameModel
 @{
-    ViewData["Title"] = "1142923 HW06 - 遊戲中";
+    ViewData["Title"] = "1142923 HW06 - 手術中";
 }
 
 @Html.AntiForgeryToken()
@@ -17,6 +17,7 @@
         mode = Model.Current.Mode,
         lastMove = Model.Current.LastMove,
         lastAiMove = Model.Current.LastAiMove,
+        result = Model.ResultText,
         singlePlayerWins = Model.Stats.SinglePlayerWins,
         singleComputerWins = Model.Stats.SingleComputerWins,
         singleDraws = Model.Stats.SingleDraws,
@@ -26,54 +27,84 @@
     }));
 </script>
 
-<div class="vhs-shell">
-    <div class="vhs-label compact">
-        <div class="tape-brand">VHS <span>SP</span></div>
-        <div class="tape-title">PLAYING — TIC TAC TOE</div>
-        <div class="tape-meta">1142923 · HW06</div>
-    </div>
-
-    <div class="vhs-screen game-screen">
-        <div class="osd-top">
-            <span class="blink">▶ PLAY</span>
-            <span id="timecode">00:00:00</span>
-            <span class="osd-mode" id="modeLabel">@(Model.Current.Mode == "two" ? "2P MODE" : "1P MODE")</span>
+<div class="chart-shell game-shell">
+    <header class="chart-header compact">
+        <div>
+            <div class="case-id">CASE #HW06</div>
+            <div class="chart-kicker">OPERATING ROOM / LIVE RECORD</div>
         </div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="chart-clock"><span id="caseClock">00:00:00</span><small id="modeLabel">@(Model.Current.Mode == "two" ? "2P CONSULT" : "1P SURGERY")</small></div>
+    </header>
 
+    <div class="chart-body">
         <div class="status-bar" id="statusBar" aria-live="polite">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="statusText">@Model.Current.Status</span>
+            <span class="status-text" id="statusText">@Model.Current.Status</span>
+            <span class="result-badge" id="resultBadge">@Model.ResultText</span>
         </div>
 
-        <div class="board-wrap">
-            <div class="board" id="board" role="grid" aria-label="井字棋棋盤">
-                <button class="cell" type="button" data-cell="0" role="gridcell" aria-label="第 1 格"></button>
-                <button class="cell" type="button" data-cell="1" role="gridcell" aria-label="第 2 格"></button>
-                <button class="cell" type="button" data-cell="2" role="gridcell" aria-label="第 3 格"></button>
-                <button class="cell" type="button" data-cell="3" role="gridcell" aria-label="第 4 格"></button>
-                <button class="cell" type="button" data-cell="4" role="gridcell" aria-label="第 5 格"></button>
-                <button class="cell" type="button" data-cell="5" role="gridcell" aria-label="第 6 格"></button>
-                <button class="cell" type="button" data-cell="6" role="gridcell" aria-label="第 7 格"></button>
-                <button class="cell" type="button" data-cell="7" role="gridcell" aria-label="第 8 格"></button>
-                <button class="cell" type="button" data-cell="8" role="gridcell" aria-label="第 9 格"></button>
-                <div class="win-line" id="winLine" aria-hidden="true"></div>
-                <div class="tracking" aria-hidden="true"></div>
-            </div>
+        <div class="game-main">
+            <section class="film-panel" aria-label="X 光片棋盤">
+                <div class="film-frame">
+                    <div class="film-meta"><span>X-RAY / TIC-TAC-TOE</span><span>CASE #HW06</span></div>
+                    <div class="board" id="board" role="grid" aria-label="井字棋 X 光片">
+                        <button class="cell" type="button" data-cell="0" role="gridcell" aria-label="第 A1 格，空白"><span class="coord">A1</span></button>
+                        <button class="cell" type="button" data-cell="1" role="gridcell" aria-label="第 B1 格，空白"><span class="coord">B1</span></button>
+                        <button class="cell" type="button" data-cell="2" role="gridcell" aria-label="第 C1 格，空白"><span class="coord">C1</span></button>
+                        <button class="cell" type="button" data-cell="3" role="gridcell" aria-label="第 A2 格，空白"><span class="coord">A2</span></button>
+                        <button class="cell" type="button" data-cell="4" role="gridcell" aria-label="第 B2 格，空白"><span class="coord">B2</span></button>
+                        <button class="cell" type="button" data-cell="5" role="gridcell" aria-label="第 C2 格，空白"><span class="coord">C2</span></button>
+                        <button class="cell" type="button" data-cell="6" role="gridcell" aria-label="第 A3 格，空白"><span class="coord">A3</span></button>
+                        <button class="cell" type="button" data-cell="7" role="gridcell" aria-label="第 B3 格，空白"><span class="coord">B3</span></button>
+                        <button class="cell" type="button" data-cell="8" role="gridcell" aria-label="第 C3 格，空白"><span class="coord">C3</span></button>
+                        <svg class="win-wave" id="winWave" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+                            <polyline id="winPolyline" points="" pathLength="1"></polyline>
+                        </svg>
+                    </div>
+                    <div class="film-foot"><span>✕ 手術刀標記</span><span>○ 病灶圈選</span></div>
+                </div>
+            </section>
+
+            <aside class="monitor" aria-label="心電圖監視器">
+                <div class="monitor-head">
+                    <span class="monitor-title">ECG / LEAD II</span>
+                    <span class="monitor-live">● LIVE</span>
+                </div>
+                <canvas id="ecgCanvas" aria-label="即時心電圖"></canvas>
+                <div class="vitals">
+                    <div><small>HR</small><strong id="hrValue">72</strong><em>BPM</em></div>
+                    <div><small>CASE</small><strong>HW06</strong><em>ACTIVE</em></div>
+                </div>
+                <p class="monitor-note">每次落子都會觸發心電圖尖峰；成功連線時波形會拉高。</p>
+            </aside>
         </div>
 
         <div class="game-stats" id="gameStats">
-            <div><span id="statA">0</span><small id="statALabel">你</small></div>
-            <div><span id="statD">0</span><small>平手</small></div>
-            <div><span id="statB">0</span><small id="statBLabel">控制中心</small></div>
+            <div><span id="statA">0</span><small id="statALabel">主治醫師</small></div>
+            <div><span id="statD">0</span><small>穩定</small></div>
+            <div><span id="statB">0</span><small id="statBLabel">AI 住院醫師</small></div>
         </div>
 
         <div class="controls">
-            <button class="vhs-btn" type="button" id="newGameBtn">⟲ 重新錄影</button>
-            <a class="vhs-btn ghost" asp-page="/Index">◀ 回設定</a>
-            <button class="vhs-btn sound-btn" type="button" id="soundToggle">🔊 音效：開</button>
-            <button class="vhs-btn ghost small" type="button" id="resetStatsBtn">清空戰績</button>
+            <button class="chart-btn" type="button" id="newGameBtn">⟲ 重新開刀</button>
+            <a class="chart-btn ghost" asp-page="/Index">◀ 回病歷</a>
+            <button class="chart-btn" type="button" id="soundToggle">🔊 音效：開</button>
+            <button class="chart-btn alt" type="button" id="musicToggle">♫ 背景音樂：開</button>
+            <button class="chart-btn small" type="button" id="resetStatsBtn">清空戰績</button>
         </div>
     </div>
 
-    <div class="vhs-bottom">TRACKING ────── SP ────── 1142923 / HW06</div>
+    <footer class="chart-footer">CASE #HW06 · 1142923 · SURGICAL RECORD / TIC-TAC-TOE</footer>
+</div>
+
+<div class="boot-overlay" id="bootOverlay">
+    <div class="boot-card">
+        <div class="boot-pixel-bar" aria-hidden="true"></div>
+        <p class="boot-line">SYSTEM BOOT · LOADING CASE #HW06</p>
+        <div class="boot-case">CASE #HW06</div>
+        <p class="boot-role">主治醫師 / AI 住院醫師</p>
+        <button class="boot-btn" type="button" id="startOpBtn">▶ 開始手術 / START OPERATION</button>
+        <small>啟動後播放復古街機配樂</small>
+    </div>
 </div>

@@ -1,79 +1,83 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "1142923 HW06 - VHS 井字棋";
+    ViewData["Title"] = "1142923 HW06 - Surgical Record";
 }
 
-<div class="vhs-shell">
-    <div class="vhs-label">
-        <div class="tape-brand">VHS <span>SP</span></div>
-        <div class="tape-title">HW06 — TIC TAC TOE</div>
-        <div class="tape-meta">1142923 · 6 MIN · 請勿倒帶</div>
-        <div class="tape-screw screw-tl"></div>
-        <div class="tape-screw screw-tr"></div>
-    </div>
+<div class="chart-shell">
+    <header class="chart-header">
+        <div>
+            <div class="case-id">CASE #HW06</div>
+            <div class="chart-kicker">TIC-TAC-TOE / SURGICAL RECORD</div>
+        </div>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="chart-clock"><span id="caseClock">00:00:00</span><small>病例計時</small></div>
+    </header>
 
-    <div class="vhs-screen home-screen">
-        <div class="osd-top">
-            <span class="blink">▶ PLAY</span>
-            <span id="timecode">00:00:00</span>
+    <div class="chart-body">
+        <div class="chart-heading">
+            <h1 class="main-title">1142923 HW06</h1>
+            <p class="sub-title">〈 井字棋 · 手術病歷 〉</p>
+            <p class="lead">你是<b>主治醫師</b>，電腦是<b>AI 住院醫師</b>。切開棋盤、圈出病灶，在連成三格前完成這台手術。</p>
         </div>
 
-        <h1 class="glitch" data-text="1142923 HW06">1142923 HW06</h1>
-        <p class="subtitle">〈 VHS 井字棋 · 類比故障版 〉</p>
-        <p class="lead">插入錄影帶，選擇玩法，然後按下開始。畫面會有一點雪花，但邏輯不會背叛你。</p>
+        <div class="pixel-strip" aria-hidden="true">
+            <span>SYSTEM READY</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <span>CASE #HW06</span>
+        </div>
 
         <section class="setup">
-            <h2>◀ 選擇玩法 ▶</h2>
+            <h2>◀ 掛號 / 選擇會診模式 ▶</h2>
             <div class="mode-grid">
-                <a asp-page="/Game" asp-route-mode="single" class="mode-card mode-recommend">
-                    <span class="mode-tag">● 繳交模式</span>
-                    <span class="mode-icon">✕ <em>vs</em> ○</span>
-                    <strong>單人對電腦</strong>
-                    <small>你先手 ✕ · 電腦後手 ○ · Minimax 不敗</small>
-                    <span class="mode-cta">開始錄影 ▶</span>
+                <a asp-page="/Game" asp-route-mode="single" class="mode-card main-mode">
+                    <span class="mode-tag">★ 繳交模式 · 不敗 AI</span>
+                    <span class="mode-icons"><i class="icon-scalpel">✕</i><em>VS</em><i class="icon-lesion">○</i></span>
+                    <strong>主治醫師 vs AI 住院醫師</strong>
+                    <small>你先手 ✕（手術刀） · AI 後手 ○（病灶圈選） · Minimax 完美防守</small>
+                    <span class="mode-cta">進入手術室 ▶</span>
                 </a>
                 <a asp-page="/Game" asp-route-mode="two" class="mode-card">
-                    <span class="mode-tag">○ 加值模式</span>
-                    <span class="mode-icon">✕ <em>vs</em> ✕</span>
-                    <strong>雙人同機</strong>
-                    <small>玩家 1 先手 ✕ · 玩家 2 後手 ○</small>
-                    <span class="mode-cta">開始錄影 ▶</span>
+                    <span class="mode-tag">＋ 加值模式</span>
+                    <span class="mode-icons"><i class="icon-scalpel">✕</i><em>VS</em><i class="icon-scalpel">✕</i></span>
+                    <strong>雙人同機會診</strong>
+                    <small>玩家 1 先手 ✕ · 玩家 2 後手 ○ · 同一台裝置輪流操作</small>
+                    <span class="mode-cta ghost">開始會診 ▶</span>
                 </a>
             </div>
-            <p class="locked-note">🔒 作業要求已鎖定：玩家先手／電腦後手／不敗 AI。雙人模式為額外加分。</p>
+            <p class="locked-note">🔒 作業要求鎖定：玩家先手／電腦後手／不敗 AI。雙人模式僅為額外加分。</p>
         </section>
 
         <section class="info-grid">
             <div class="info-block">
-                <h3>▶ 玩法說明</h3>
+                <h3>▶ 手術須知</h3>
                 <ol>
-                    <li>輪流選格子，<b>不能覆蓋</b>已有符號。</li>
-                    <li>自己或對手的符號<b>連成三格</b>就獲勝。</li>
-                    <li>九格填滿沒人連線 → <b>平手</b>。</li>
-                    <li>單人模式下電腦永不敗，平手就是最佳結果。</li>
+                    <li>輪流在 X 光片上選擇格子，<b>不可覆蓋</b>已標記的位置。</li>
+                    <li>自己的標記連成<b>三格</b>即完成手術。</li>
+                    <li>九格填滿且無人連線 → <b>STABLE CONDITION（平手）</b>。</li>
+                    <li>單人模式下 AI 住院醫師永不失敗，平手已是最好的結果。</li>
                 </ol>
             </div>
             <div class="info-block">
-                <h3>▶ 戰績統計</h3>
+                <h3>▶ 病歷戰績</h3>
                 <table class="stat-table">
                     <tbody>
-                        <tr><th>單人 · 你</th><td>@Model.Stats.SinglePlayerWins</td></tr>
-                        <tr><th>單人 · 控制中心</th><td>@Model.Stats.SingleComputerWins</td></tr>
-                        <tr><th>單人 · 平手</th><td>@Model.Stats.SingleDraws</td></tr>
+                        <tr><th>單人 · 主治醫師</th><td>@Model.Stats.SinglePlayerWins</td></tr>
+                        <tr><th>單人 · AI 住院醫師</th><td>@Model.Stats.SingleComputerWins</td></tr>
+                        <tr><th>單人 · 穩定</th><td>@Model.Stats.SingleDraws</td></tr>
                         <tr class="sep"><th>雙人 · 玩家 1</th><td>@Model.Stats.TwoPlayer1Wins</td></tr>
                         <tr><th>雙人 · 玩家 2</th><td>@Model.Stats.TwoPlayer2Wins</td></tr>
-                        <tr><th>雙人 · 平手</th><td>@Model.Stats.TwoDraws</td></tr>
+                        <tr><th>雙人 · 穩定</th><td>@Model.Stats.TwoDraws</td></tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <div class="home-actions">
-            <button id="soundToggle" class="vhs-btn sound-btn" type="button">🔊 音效：開</button>
-            <span class="tape-hint">畫面異常是正常的，請繼續收看。</span>
+        <div class="chart-actions">
+            <button id="soundToggle" class="chart-btn" type="button">🔊 音效：開</button>
+            <button id="musicToggle" class="chart-btn alt" type="button">♫ 背景音樂：開</button>
+            <span class="chart-hint">開始手術後會播放復古街機配樂，可隨時關閉。</span>
         </div>
     </div>
 
-    <div class="vhs-bottom">TRACKING ────── SP ────── 1142923 / HW06</div>
+    <footer class="chart-footer">CASE #HW06 · 1142923 · SURGICAL RECORD / TIC-TAC-TOE</footer>
 </div>

@@ -116,7 +116,7 @@ public sealed class GameState
     public int[] WinningLine { get; set; } = [];
     public int LastMove { get; set; } = -1;
     public int LastAiMove { get; set; } = -1;
-    public string Status { get; set; } = "請選擇一格，開始任務。";
+    public string Status { get; set; } = "主治醫師先手（✕），請選擇一格。";
 }
 
 public sealed class StatsState

@@ -10,6 +10,7 @@ public class GameModel : PageModel
 
     public GameState Current { get; private set; } = new();
     public StatsState Stats { get; private set; } = new();
+    public string ResultText { get; private set; } = "";
 
     public void OnGet(string? mode)
     {
@@ -17,7 +18,7 @@ public class GameModel : PageModel
 
         if (!string.IsNullOrEmpty(mode))
         {
-            // 從首頁點「開始遊戲」時，一律開新局並套用選擇的模式
+            // 從首頁點「開始手術」時，一律開新局並套用選擇的模式
             var selected = mode == GameService.Two ? GameService.Two : GameService.Single;
             state = NewState(selected);
             SessionState.SaveState(state);
@@ -30,6 +31,7 @@ public class GameModel : PageModel
 
         Current = state;
         Stats = SessionState.LoadStats();
+        ResultText = ResultLabel(Current);
     }
 
     public IActionResult OnPostMove([FromBody] MoveRequest request)
@@ -53,7 +55,7 @@ public class GameModel : PageModel
             }
             else if (state.Mode == GameService.Single)
             {
-                // 繳交版本鎖定：玩家先手 X，电脑後手 O，Minimax 不敗
+                // 繳交版本鎖定：玩家先手 X，AI 住院醫師後手 O，Minimax 不敗
                 var ai = GameService.BestMove(board);
                 board[ai] = GameService.Circle;
                 state.LastAiMove = ai;
@@ -63,7 +65,7 @@ public class GameModel : PageModel
                 else
                 {
                     state.Turn = GameService.Cross;
-                    state.Status = "輪到你了，請選擇一格。";
+                    state.Status = "輪到主治醫師，請選擇下一刀。";
                 }
             }
             else
@@ -71,8 +73,8 @@ public class GameModel : PageModel
                 // 雙人同機（加值功能）
                 state.Turn = mark == GameService.Cross ? GameService.Circle : GameService.Cross;
                 state.Status = state.Turn == GameService.Cross
-                    ? "輪到玩家 1（✕）。"
-                    : "輪到玩家 2（○）。";
+                    ? "輪到玩家 1（手術刀標記）。"
+                    : "輪到玩家 2（病灶圈選）。";
             }
 
             state.Board = new string(board);
@@ -101,9 +103,17 @@ public class GameModel : PageModel
     {
         Mode = mode == GameService.Two ? GameService.Two : GameService.Single,
         Status = mode == GameService.Two
-            ? "玩家 1 先手（✕），請選擇一格。"
-            : "你先手（✕），請選擇一格。電腦後手不敗。"
+            ? "玩家 1（主治醫師）先手，請下刀。"
+            : "主治醫師先手（✕）。AI 住院醫師待命。"
     };
+
+    private static string ResultLabel(GameState state)
+    {
+        if (!state.GameOver) return "";
+        if (state.Winner == "draw") return "STABLE CONDITION";
+        if (state.Mode == GameService.Two) return "OPERATION SUCCESSFUL";
+        return state.Winner == "X" ? "OPERATION SUCCESSFUL" : "OPERATION FAILED";
+    }
 
     private static void EndGame(GameState state, string winner, int[] line, StatsState stats)
     {
@@ -116,17 +126,17 @@ public class GameModel : PageModel
         {
             if (winner == "X")
             {
-                state.Status = "任務成功！你贏了！";
+                state.Status = "OPERATION SUCCESSFUL — 主治醫師完成手術。";
                 stats.SinglePlayerWins++;
             }
             else if (winner == "O")
             {
-                state.Status = "控制中心獲勝，再試一次。";
+                state.Status = "OPERATION FAILED — AI 住院醫師接管。";
                 stats.SingleComputerWins++;
             }
             else
             {
-                state.Status = "平手！這已是對不敗 AI 的最佳結果。";
+                state.Status = "STABLE CONDITION — 平手，病灶未擴散。";
                 stats.SingleDraws++;
             }
         }
@@ -134,17 +144,17 @@ public class GameModel : PageModel
         {
             if (winner == "X")
             {
-                state.Status = "玩家 1 獲勝！";
+                state.Status = "OPERATION SUCCESSFUL — 玩家 1 獲勝。";
                 stats.TwoPlayer1Wins++;
             }
             else if (winner == "O")
             {
-                state.Status = "玩家 2 獲勝！";
+                state.Status = "OPERATION SUCCESSFUL — 玩家 2 獲勝。";
                 stats.TwoPlayer2Wins++;
             }
             else
             {
-                state.Status = "平手！";
+                state.Status = "STABLE CONDITION — 平手。";
                 stats.TwoDraws++;
             }
         }
@@ -162,6 +172,7 @@ public class GameModel : PageModel
             lastMove = state.LastMove,
             lastAiMove = state.LastAiMove,
             mode = state.Mode,
+            result = ResultLabel(state),
             singlePlayerWins = stats.SinglePlayerWins,
             singleComputerWins = stats.SingleComputerWins,
             singleDraws = stats.SingleDraws,

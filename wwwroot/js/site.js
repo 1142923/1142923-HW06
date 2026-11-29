@@ -1,48 +1,74 @@
 ﻿(function () {
     'use strict';
 
-    /* ---------------- VHS 音效（Web Audio，無外部檔） ---------------- */
+    /* ---------------- 音效 + 復古街機背景音樂（Web Audio） ---------------- */
     const Sound = (() => {
         let ctx = null;
-        let enabled = readPref() !== 'off';
+        let sfxGain = null;
+        let musicGain = null;
+        let musicTimer = null;
+        let nextNoteTime = 0;
+        let stepIndex = 0;
 
-        function readPref() {
-            try { return localStorage.getItem('ttt-sound') || 'on'; } catch { return 'on'; }
-        }
-        function writePref(value) {
-            try { localStorage.setItem('ttt-sound', value); } catch { /* 忽略 */ }
-        }
+        const readPref = (key) => {
+            try {
+                const value = localStorage.getItem(key);
+                if (value !== null) return value !== 'off';
+                const old = localStorage.getItem('ttt-sound');
+                return old === null ? true : old !== 'off';
+            } catch { return true; }
+        };
+        const writePref = (key, on) => {
+            try { localStorage.setItem(key, on ? 'on' : 'off'); } catch { /* 忽略 */ }
+        };
+
+        let sfxOn = readPref('ttt-sfx');
+        let musicOn = readPref('ttt-music');
+
         function ensure() {
             if (!ctx) {
                 const AC = window.AudioContext || window.webkitAudioContext;
                 if (!AC) return null;
                 ctx = new AC();
+                const master = ctx.createGain();
+                master.gain.value = 0.9;
+                master.connect(ctx.destination);
+
+                sfxGain = ctx.createGain();
+                sfxGain.gain.value = 0.55;
+                sfxGain.connect(master);
+
+                musicGain = ctx.createGain();
+                musicGain.gain.value = 0.18;
+                musicGain.connect(master);
             }
             if (ctx.state === 'suspended') ctx.resume();
             return ctx;
         }
-        function tone(freq, duration, type, volume, delay) {
-            if (!enabled) return;
+
+        function tone(freq, duration, type, volume, delay, destination) {
+            if (!sfxOn && destination !== musicGain) return;
             const c = ensure();
             if (!c) return;
-            const t = c.currentTime + (delay || 0);
+            const when = c.currentTime + (delay || 0);
             const osc = c.createOscillator();
             const gain = c.createGain();
             osc.type = type || 'square';
-            osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(0.0001, t);
-            gain.gain.exponentialRampToValueAtTime(volume || 0.05, t + 0.012);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+            osc.frequency.setValueAtTime(freq, when);
+            gain.gain.setValueAtTime(0.0001, when);
+            gain.gain.exponentialRampToValueAtTime(volume || 0.05, when + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
             osc.connect(gain);
-            gain.connect(c.destination);
-            osc.start(t);
-            osc.stop(t + duration + 0.03);
+            gain.connect(destination || sfxGain);
+            osc.start(when);
+            osc.stop(when + duration + 0.02);
         }
-        function noise(duration, volume, delay) {
-            if (!enabled) return;
+
+        function noise(duration, volume, delay, destination) {
+            if (!sfxOn && destination !== musicGain) return;
             const c = ensure();
             if (!c) return;
-            const length = Math.floor(c.sampleRate * (duration || 0.12));
+            const length = Math.max(1, Math.floor(c.sampleRate * (duration || 0.05)));
             const buffer = c.createBuffer(1, length, c.sampleRate);
             const data = buffer.getChannelData(0);
             for (let i = 0; i < length; i++) {
@@ -52,50 +78,216 @@
             src.buffer = buffer;
             const filter = c.createBiquadFilter();
             filter.type = 'bandpass';
-            filter.frequency.value = 1400;
+            filter.frequency.value = 1800;
             const gain = c.createGain();
-            gain.gain.value = volume || 0.03;
+            gain.gain.value = volume || 0.04;
             src.connect(filter);
             filter.connect(gain);
-            gain.connect(c.destination);
+            gain.connect(destination || sfxGain);
             src.start(c.currentTime + (delay || 0));
         }
-        function click() { tone(880, .05, 'square', .05); tone(1320, .04, 'square', .03, .05); }
-        function ai() { noise(.14, .035); tone(190, .14, 'sawtooth', .035, .02); }
-        function win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, .18, 'square', .055, i * .11)); }
-        function lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, .2, 'sawtooth', .05, i * .12)); }
-        function draw() { tone(440, .16, 'square', .05); tone(440, .16, 'square', .05, .22); }
+
+        const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+
+        // 32 步復古街機旋律 + 低音 + 節奏，約 3.5 秒循環
+        const melody = [
+            76, 0, 83, 0, 79, 0, 83, 0,
+            76, 0, 81, 0, 83, 0, 81, 0,
+            74, 0, 81, 0, 78, 0, 81, 0,
+            74, 0, 79, 0, 76, 0, 71, 0
+        ];
+        const bass = [
+            48, 0, 0, 0, 48, 0, 0, 0,
+            45, 0, 0, 0, 45, 0, 0, 0,
+            46, 0, 0, 0, 46, 0, 0, 0,
+            43, 0, 0, 0, 43, 0, 0, 0
+        ];
+        const stepDuration = 60 / 138 / 4;
+
+        function playStep(step, when) {
+            const m = melody[step];
+            const b = bass[step];
+            if (m) tone(midi(m), stepDuration * 0.9, 'square', 0.14, when - ctx.currentTime, musicGain);
+            if (b) tone(midi(b), stepDuration * 1.7, 'triangle', 0.2, when - ctx.currentTime, musicGain);
+            if (step % 8 === 0) noise(0.035, 0.05, when - ctx.currentTime, musicGain);
+            if (step % 8 === 4) noise(0.05, 0.032, when - ctx.currentTime, musicGain);
+        }
+
+        function schedule() {
+            if (!ctx) return;
+            while (nextNoteTime < ctx.currentTime + 0.14) {
+                playStep(stepIndex, nextNoteTime);
+                nextNoteTime += stepDuration;
+                stepIndex = (stepIndex + 1) % melody.length;
+            }
+        }
+
+        function startMusic() {
+            if (!musicOn) return;
+            const c = ensure();
+            if (!c || musicTimer) return;
+            nextNoteTime = c.currentTime + 0.06;
+            stepIndex = 0;
+            musicTimer = setInterval(schedule, 25);
+            schedule();
+        }
+
+        function stopMusic() {
+            if (musicTimer) clearInterval(musicTimer);
+            musicTimer = null;
+        }
+
         function refreshButtons() {
             document.querySelectorAll('#soundToggle').forEach((btn) => {
-                btn.textContent = enabled ? '🔊 音效：開' : '🔇 音效：關';
+                btn.textContent = sfxOn ? '🔊 音效：開' : '🔇 音效：關';
+            });
+            document.querySelectorAll('#musicToggle').forEach((btn) => {
+                btn.textContent = musicOn ? '♫ 背景音樂：開' : '♪ 背景音樂：關';
             });
         }
-        function toggle() {
-            enabled = !enabled;
-            writePref(enabled ? 'on' : 'off');
-            if (enabled) click();
+
+        function toggleSfx() {
+            sfxOn = !sfxOn;
+            writePref('ttt-sfx', sfxOn);
+            if (sfxOn) click();
             refreshButtons();
         }
+
+        function toggleMusic() {
+            musicOn = !musicOn;
+            writePref('ttt-music', musicOn);
+            if (musicOn) startMusic(); else stopMusic();
+            refreshButtons();
+        }
+
+        function click() { tone(210, 0.035, 'square', 0.05); noise(0.045, 0.045); }
+        function beep() { tone(880, 0.055, 'square', 0.055); }
+        function ai() { tone(330, 0.05, 'sawtooth', 0.04); noise(0.09, 0.025, 0.01); }
+        function win() { [72, 76, 79, 84].forEach((n, i) => tone(midi(n), 0.16, 'square', 0.06, i * 0.09)); }
+        function lose() { [67, 64, 60, 55].forEach((n, i) => tone(midi(n), 0.18, 'sawtooth', 0.05, i * 0.1)); }
+        function draw() { tone(392, 0.14, 'square', 0.05); tone(392, 0.14, 'square', 0.05, 0.22); }
+        function boot() { [60, 64, 67, 72].forEach((n, i) => tone(midi(n), 0.09, 'square', 0.05, i * 0.06)); }
+
+        function begin() {
+            ensure();
+            if (musicOn) startMusic();
+            boot();
+        }
+
         refreshButtons();
-        return { click, ai, win, lose, draw, toggle };
+        return { begin, toggleSfx, toggleMusic, click, beep, ai, win, lose, draw };
     })();
 
-    document.querySelectorAll('#soundToggle').forEach((btn) => {
-        btn.addEventListener('click', () => Sound.toggle());
-    });
+    document.querySelectorAll('#soundToggle').forEach((btn) => btn.addEventListener('click', () => Sound.toggleSfx()));
+    document.querySelectorAll('#musicToggle').forEach((btn) => btn.addEventListener('click', () => Sound.toggleMusic()));
 
-    /* ---------------- VHS 時間碼 ---------------- */
-    const timecode = document.getElementById('timecode');
-    if (timecode) {
-        let seconds = 6;
+    /* ---------------- 病例計時 ---------------- */
+    const clock = document.getElementById('caseClock');
+    if (clock) {
+        let seconds = 0;
         setInterval(() => {
             seconds++;
             const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
             const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
             const ss = String(seconds % 60).padStart(2, '0');
-            timecode.textContent = `${hh}:${mm}:${ss}`;
+            clock.textContent = `${hh}:${mm}:${ss}`;
         }, 1000);
     }
+
+    /* ---------------- 即時心電圖 ---------------- */
+    const Ecg = (() => {
+        const canvas = document.getElementById('ecgCanvas');
+        const noop = { pulse() {}, setSustain() {} };
+        if (!canvas || !canvas.getContext) return noop;
+
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, dpr = 1;
+        let samples = [];
+        let phase = 0, spike = 0, sustained = false;
+
+        function resize() {
+            const rect = canvas.getBoundingClientRect();
+            w = Math.max(1, Math.round(rect.width));
+            h = Math.max(1, Math.round(rect.height));
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            samples = new Array(w).fill(h * 0.64);
+        }
+
+        const gaussian = (x, mu, sigma) => {
+            const d = x - mu;
+            return Math.exp(-(d * d) / (2 * sigma * sigma));
+        };
+        const baseWave = (p) =>
+            0.10 * gaussian(p, 0.16, 0.05) -
+            0.09 * gaussian(p, 0.27, 0.018) +
+            1.00 * gaussian(p, 0.31, 0.012) -
+            0.24 * gaussian(p, 0.35, 0.020) +
+            0.22 * gaussian(p, 0.57, 0.070);
+
+        function draw() {
+            ctx.fillStyle = '#041016';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(34,197,94,.12)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < w; x += 24) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); }
+            for (let y = 0; y < h; y += 20) { ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); }
+            ctx.stroke();
+
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = '#22c55e';
+            ctx.beginPath();
+            samples.forEach((value, index) => {
+                if (index === 0) ctx.moveTo(index, value);
+                else ctx.lineTo(index, value);
+            });
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            const last = samples[samples.length - 1];
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(w - 1, last, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function frame() {
+            phase = (phase + 0.012) % 1;
+            spike *= 0.9;
+            const extra = sustained ? 0.26 + 0.12 * Math.sin(performance.now() / 70) : 0;
+            let y = h * 0.64 - (baseWave(phase) + spike + extra) * h * 0.34;
+            y = Math.max(3, Math.min(h - 3, y));
+            samples.push(y);
+            if (samples.length > w) samples.shift();
+            draw();
+            requestAnimationFrame(frame);
+        }
+
+        resize();
+        requestAnimationFrame(frame);
+        window.addEventListener('resize', resize);
+
+        return {
+            pulse(value) { spike = Math.max(spike, value || 1); },
+            setSustain(value) { sustained = !!value; }
+        };
+    })();
+
+    /* ---------------- 開場手術（像素動畫 + 啟動配樂） ---------------- */
+    const startButton = document.getElementById('startOpBtn');
+    startButton?.addEventListener('click', () => {
+        Sound.begin();
+        const overlay = document.getElementById('bootOverlay');
+        if (!overlay) return;
+        overlay.classList.add('dismiss');
+        setTimeout(() => overlay.remove(), 400);
+    });
 
     /* ---------------- 遊戲邏輯 ---------------- */
     const boardEl = document.getElementById('board');
@@ -112,6 +304,7 @@
         turn: init.turn || 'X',
         lastMove: init.lastMove ?? -1,
         lastAiMove: init.lastAiMove ?? -1,
+        result: init.result || '',
         stats: {
             singlePlayerWins: init.singlePlayerWins || 0,
             singleComputerWins: init.singleComputerWins || 0,
@@ -127,7 +320,9 @@
     const cells = Array.from(document.querySelectorAll('.cell'));
     const statusBar = document.getElementById('statusBar');
     const statusText = document.getElementById('statusText');
-    const winLine = document.getElementById('winLine');
+    const resultBadge = document.getElementById('resultBadge');
+    const winWave = document.getElementById('winWave');
+    const winPolyline = document.getElementById('winPolyline');
     const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
     const modeLabel = document.getElementById('modeLabel');
     const statEls = {
@@ -141,35 +336,36 @@
     const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const isTwo = () => state.mode === 'two';
     const nameOf = (mark) => {
-        if (mark === 'X') return isTwo() ? '玩家 1' : '你';
-        return isTwo() ? '玩家 2' : '控制中心';
+        if (mark === 'X') return isTwo() ? '玩家 1（主治醫師）' : '主治醫師';
+        return isTwo() ? '玩家 2' : 'AI 住院醫師';
     };
 
     function renderBoard(previousBoard) {
         cells.forEach((cell, index) => {
             const mark = state.board[index];
             const changed = previousBoard && previousBoard[index] !== mark;
+            const coord = cell.querySelector('.coord')?.textContent || String(index + 1);
 
-            cell.classList.remove('x', 'o', 'placed', 'glitching', 'winning');
+            cell.classList.remove('x', 'o', 'placed', 'winning');
             if (mark === 'X') cell.classList.add('x');
             if (mark === 'O') cell.classList.add('o');
             if (changed && mark !== ' ') {
                 void cell.offsetWidth;
-                cell.classList.add('placed', 'glitching');
-                setTimeout(() => cell.classList.remove('glitching'), 480);
+                cell.classList.add('placed');
+                setTimeout(() => cell.classList.remove('placed'), 420);
             }
-            cell.setAttribute('aria-label', `第 ${index + 1} 格${mark === ' ' ? '，空白' : `，${nameOf(mark)}`}`);
+            cell.setAttribute('aria-label', `第 ${coord} 格，${mark === ' ' ? '空白' : nameOf(mark)}`);
         });
         state.winningLine.forEach((i) => cells[i]?.classList.add('winning'));
     }
 
-    function renderStatus(message, winner) {
+    function renderStatus(message, result) {
         statusText.textContent = message;
-        statusBar.classList.remove('thinking', 'win', 'lose', 'draw');
-        if (winner === 'draw') statusBar.classList.add('draw');
-        else if (winner === 'X' && !isTwo()) statusBar.classList.add('win');
-        else if (winner === 'O' && !isTwo()) statusBar.classList.add('lose');
-        else if (winner === 'X' || winner === 'O') statusBar.classList.add('win');
+        statusBar.classList.remove('success', 'failed', 'stable');
+        if (result === 'OPERATION SUCCESSFUL') statusBar.classList.add('success');
+        else if (result === 'OPERATION FAILED') statusBar.classList.add('failed');
+        else if (result === 'STABLE CONDITION') statusBar.classList.add('stable');
+        resultBadge.textContent = result || '';
     }
 
     function renderStats(animate) {
@@ -178,8 +374,8 @@
             ? { a: s.twoPlayer1Wins, b: s.twoPlayer2Wins, d: s.twoDraws }
             : { a: s.singlePlayerWins, b: s.singleComputerWins, d: s.singleDraws };
 
-        statEls.aLabel.textContent = isTwo() ? '玩家 1' : '你';
-        statEls.bLabel.textContent = isTwo() ? '玩家 2' : '控制中心';
+        statEls.aLabel.textContent = isTwo() ? '玩家 1' : '主治醫師';
+        statEls.bLabel.textContent = isTwo() ? '玩家 2' : 'AI 住院醫師';
         [['a', values.a], ['b', values.b], ['d', values.d]].forEach(([key, value]) => {
             const el = statEls[key];
             if (!el) return;
@@ -192,14 +388,29 @@
         });
     }
 
+    function buildWavePoints() {
+        const points = [];
+        for (let x = 0; x <= 100; x += 2) {
+            let y = 15;
+            const m = x % 20;
+            if (m === 8) y = 10;
+            else if (m === 10) y = 2;
+            else if (m === 12) y = 28;
+            else if (m === 14) y = 11;
+            points.push(`${x},${y}`);
+        }
+        return points.join(' ');
+    }
+
     function clearWinLine() {
-        winLine.style.opacity = '0';
-        winLine.style.transform = 'rotate(0deg) scaleX(0)';
-        winLine.style.width = '0px';
+        winWave.classList.remove('show');
+        Ecg.setSustain(false);
     }
 
     function drawWinLine(line) {
+        clearWinLine();
         if (!line || line.length !== 3) return;
+
         const boardRect = boardEl.getBoundingClientRect();
         const from = cells[line[0]].getBoundingClientRect();
         const to = cells[line[2]].getBoundingClientRect();
@@ -210,15 +421,15 @@
         const length = Math.hypot(endX - startX, endY - startY);
         const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
 
-        winLine.style.width = `${length}px`;
-        winLine.style.left = `${startX}px`;
-        winLine.style.top = `${startY}px`;
-        winLine.style.transform = `rotate(${angle}deg) scaleX(0)`;
-        winLine.style.opacity = '1';
-
-        const expand = () => { winLine.style.transform = `rotate(${angle}deg) scaleX(1)`; };
-        requestAnimationFrame(() => requestAnimationFrame(expand));
-        setTimeout(expand, 60);
+        winPolyline.setAttribute('points', buildWavePoints());
+        winWave.style.left = `${startX}px`;
+        winWave.style.top = `${startY - 15}px`;
+        winWave.style.width = `${length}px`;
+        winWave.style.height = '30px';
+        winWave.style.transform = `rotate(${angle}deg)`;
+        void winWave.getBoundingClientRect();
+        winWave.classList.add('show');
+        Ecg.setSustain(true);
     }
 
     function applyData(data) {
@@ -230,6 +441,7 @@
         state.turn = data.turn || '';
         state.lastMove = data.lastMove;
         state.lastAiMove = data.lastAiMove;
+        state.result = data.result || '';
         state.stats = {
             singlePlayerWins: data.singlePlayerWins,
             singleComputerWins: data.singleComputerWins,
@@ -250,19 +462,22 @@
     async function commit(data) {
         const previousBoard = state.board;
         applyData(data);
+        statusBar.classList.remove('thinking');
         renderBoard(previousBoard);
-        renderStatus(state.status, state.winner);
+        renderStatus(state.status, state.result);
         renderStats(true);
-        if (modeLabel) modeLabel.textContent = isTwo() ? '2P MODE' : '1P MODE';
+        if (modeLabel) modeLabel.textContent = isTwo() ? '2P CONSULT' : '1P SURGERY';
 
         clearWinLine();
-        if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 140);
+        if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 130);
 
         if (data.lastAiMove >= 0) {
             Sound.ai();
-            setTimeout(() => playOutcome(state.winner), 280);
+            Ecg.pulse(0.7);
+            setTimeout(() => playOutcome(state.winner), 260);
         } else {
             playOutcome(state.winner);
+            Ecg.pulse(state.winner ? 1.5 : 0.4);
         }
     }
 
@@ -284,18 +499,16 @@
         busy = true;
         boardEl.classList.add('thinking');
         statusBar.classList.add('thinking');
-        statusText.textContent = isTwo()
-            ? `切換玩家中，請稍候…`
-            : '控制中心正在分析訊號…';
+        statusText.textContent = isTwo() ? '切換醫師中，請稍候…' : 'AI 住院醫師分析中…';
         Sound.click();
+        Ecg.pulse(0.85);
 
         try {
-            await delay(280);
-            const data = await post('Move', { cell: index });
-            await commit(data);
+            await delay(260);
+            await commit(await post('Move', { cell: index }));
         } catch (error) {
             statusBar.classList.remove('thinking');
-            statusText.textContent = '訊號遺失，請重新整理頁面。';
+            statusText.textContent = '訊號遺失，請重新整理病歷。';
             console.error(error);
         } finally {
             busy = false;
@@ -308,10 +521,11 @@
         if (busy) return;
         busy = true;
         Sound.click();
+        Ecg.pulse(0.4);
         try {
             await commit(await post('NewGame'));
         } catch (error) {
-            statusText.textContent = '訊號遺失，請重新整理頁面。';
+            statusText.textContent = '訊號遺失，請重新整理病歷。';
             console.error(error);
         } finally {
             busy = false;
@@ -325,7 +539,7 @@
         try {
             await commit(await post('ResetStats'));
         } catch (error) {
-            statusText.textContent = '訊號遺失，請重新整理頁面。';
+            statusText.textContent = '訊號遺失，請重新整理病歷。';
             console.error(error);
         } finally {
             busy = false;
@@ -341,7 +555,7 @@
     });
 
     renderBoard(null);
-    renderStatus(state.status, state.gameOver ? state.winner : '');
+    renderStatus(state.status, state.result);
     renderStats(false);
     if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 120);
 })();
