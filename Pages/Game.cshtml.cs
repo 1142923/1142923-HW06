@@ -11,6 +11,8 @@ public class GameModel : PageModel
     public GameState Current { get; private set; } = new();
     public StatsState Stats { get; private set; } = new();
     public string ResultText { get; private set; } = "";
+    public string EndingTitle { get; private set; } = "";
+    public string EndingStory { get; private set; } = "";
 
     public void OnGet(string? mode)
     {
@@ -32,6 +34,8 @@ public class GameModel : PageModel
         Current = state;
         Stats = SessionState.LoadStats();
         ResultText = ResultLabel(Current);
+        EndingTitle = EndingLabel(Current);
+        EndingStory = EndingStoryText(Current);
     }
 
     public IActionResult OnPostMove([FromBody] MoveRequest request)
@@ -115,6 +119,33 @@ public class GameModel : PageModel
         return state.Winner == "X" ? "OPERATION SUCCESSFUL" : "OPERATION FAILED";
     }
 
+    private static string EndingLabel(GameState state)
+    {
+        if (!state.GameOver) return "";
+        if (state.Winner == "draw") return "術後小結 · 穩定觀察";
+        if (state.Mode == GameService.Two) return "會診小結 · 手術成功";
+        return state.Winner == "X" ? "術後小結 · 手術成功" : "術後小結 · 病情變化";
+    }
+
+    private static string EndingStoryText(GameState state)
+    {
+        if (!state.GameOver) return "";
+
+        if (state.Winner == "draw")
+            return "九格全部標記，刀口與病灶僵持到最後。病人的體溫維持在 37.5 度，心電圖穩定地跑著。主治醫師在病歷角落圈起一行字：「觀察中，暫不追加處置。」明天再量一次體溫，若 A 流沒有反撲，就能轉為普通病房追蹤。";
+
+        if (state.Mode == GameService.Two)
+        {
+            var winner = state.Winner == "X" ? "玩家 1" : "玩家 2";
+            return $"{winner}的標記連成三格，會診順利收尾。兩位醫師互相點頭，病人的 A 流快篩轉為陰性。拔掉點滴後，他終於能下床走到窗邊，看一眼久違的陽光。";
+        }
+
+        if (state.Winner == "X")
+            return "刀口精準連線，病灶完全切除。病人的體溫在傍晚降回 36.8 度，喉嚨也不痛了，A 流終於被壓住。主治醫師簽名交班給住院醫師：「今晚持續觀察，明天出院。」病歷上蓋下紅章，手術圓滿結束。";
+
+        return "病灶擴散速度超出預期，住院醫師接過器械完成縫合。病人仍在發燒，心電圖的嗶聲急了起來。主治醫師在病歷寫下「修訂醫囑」與「隔離觀察」，明早再開一次會診。護理師把點滴流速調慢，留給病人一個漫長卻安靜的夜晚。";
+    }
+
     private static void EndGame(GameState state, string winner, int[] line, StatsState stats)
     {
         state.GameOver = true;
@@ -173,6 +204,8 @@ public class GameModel : PageModel
             lastOpponentMove = state.LastOpponentMove,
             mode = state.Mode,
             result = ResultLabel(state),
+            endingTitle = EndingLabel(state),
+            endingStory = EndingStoryText(state),
             singlePlayerWins = stats.SinglePlayerWins,
             singleComputerWins = stats.SingleComputerWins,
             singleDraws = stats.SingleDraws,

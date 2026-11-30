@@ -305,6 +305,8 @@
         lastMove: init.lastMove ?? -1,
         lastOpponentMove: init.lastOpponentMove ?? -1,
         result: init.result || '',
+        endingTitle: init.endingTitle || '',
+        endingStory: init.endingStory || '',
         stats: {
             singlePlayerWins: init.singlePlayerWins || 0,
             singleComputerWins: init.singleComputerWins || 0,
@@ -442,6 +444,8 @@
         state.lastMove = data.lastMove;
         state.lastOpponentMove = data.lastOpponentMove;
         state.result = data.result || '';
+        state.endingTitle = data.endingTitle || '';
+        state.endingStory = data.endingStory || '';
         state.stats = {
             singlePlayerWins: data.singlePlayerWins,
             singleComputerWins: data.singleComputerWins,
@@ -459,6 +463,28 @@
         else Sound.lose();
     }
 
+    function renderEnding() {
+        const panel = document.getElementById('endingCard');
+        if (!panel) return;
+        panel.classList.remove('show', 'failed', 'stable');
+        if (!state.gameOver || !state.endingTitle || !state.endingStory) {
+            panel.hidden = true;
+            return;
+        }
+
+        const title = document.getElementById('endingTitle');
+        const body = document.getElementById('endingText');
+        if (title) title.textContent = state.endingTitle;
+        if (body) body.textContent = state.endingStory;
+
+        if (state.winner === 'draw') panel.classList.add('stable');
+        else if (state.winner === 'O' && !isTwo()) panel.classList.add('failed');
+
+        panel.hidden = false;
+        void panel.offsetWidth;
+        panel.classList.add('show');
+    }
+
     async function commit(data) {
         const previousBoard = state.board;
         applyData(data);
@@ -466,6 +492,8 @@
         renderBoard(previousBoard);
         renderStatus(state.status, state.result);
         renderStats(true);
+        if (state.gameOver) setTimeout(renderEnding, 450);
+        else renderEnding();
         if (modeLabel) modeLabel.textContent = isTwo() ? '2P CONSULT' : '1P SURGERY';
 
         clearWinLine();
@@ -557,5 +585,6 @@
     renderBoard(null);
     renderStatus(state.status, state.result);
     renderStats(false);
+    renderEnding();
     if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 120);
 })();

@@ -18,6 +18,8 @@
         lastMove = Model.Current.LastMove,
         lastOpponentMove = Model.Current.LastOpponentMove,
         result = Model.ResultText,
+        endingTitle = Model.EndingTitle,
+        endingStory = Model.EndingStory,
         singlePlayerWins = Model.Stats.SinglePlayerWins,
         singleComputerWins = Model.Stats.SingleComputerWins,
         singleDraws = Model.Stats.SingleDraws,
@@ -42,6 +44,11 @@
             <span class="status-dot" aria-hidden="true"></span>
             <span class="status-text" id="statusText">@Model.Current.Status</span>
             <span class="result-badge" id="resultBadge">@Model.ResultText</span>
+        </div>
+
+        <div class="ending-card" id="endingCard" hidden aria-live="polite">
+            <strong id="endingTitle">@Model.EndingTitle</strong>
+            <p id="endingText">@Model.EndingStory</p>
         </div>
 
         <div class="game-main">

@@ -16,7 +16,7 @@
 ## 頁面流程
 
 1. **首頁 `Index`**：CASE #HW06 病歷封面 → 住院像素病房與 A 流小故事 → 選擇模式 → 查看手術須知與病歷戰績 → 進入手術室
-2. **遊戲頁 `Game`**：開場像素動畫與住院小故事 → X 光片棋盤 + 心電圖監視器 → 即時戰績 → 重新開刀／回病歷／音效／音樂／清空戰績
+2. **遊戲頁 `Game`**：開場像素動畫與住院小故事 → X 光片棋盤 + 心電圖監視器 → 結束後出現「病歷結語」結尾故事 → 即時戰績 → 重新開刀／回病歷／音效／音樂／清空戰績
 
 ## 視覺與音效
 
@@ -27,6 +27,7 @@
 - **音效**：Web Audio 合成的心電圖嗶聲、器械喀噠、勝利／失敗音階
 - **背景音樂**：Web Audio 合成的 32 步復古街機迴圈（square 旋律 + triangle 低音 + noise 鼓點），可獨立開關
 - **開場動畫**：像素病房（巡房醫師、點滴、心電圖、心跳）＋ 進度條 `SYSTEM BOOT · LOADING CASE #HW06`；動畫後接一段 A 型流感住院小故事
+- **結尾故事**：棋局結束後顯示「DISCHARGE SUMMARY / 結尾病歷」，由 C# 依勝／敗／平手（含雙人會診）產生不同的 A 流病歷小結，與開場住院故事呼應
 
 音效與背景音樂各自有開關，偏好存於 `localStorage`。受限於瀏覽器自動播放政策，BGM 會在首次點擊（開場按鈕或音樂開關）後開始。
 
@@ -34,9 +35,9 @@
 
 - `Services/GameService.cs` — 規則、勝線判定、Minimax 完美防守、Session 狀態與戰績模型
 - `Pages/Index.cshtml(.cs)` — 首頁病歷封面、模式選擇與戰績
-- `Pages/Game.cshtml(.cs)` — 手術室畫面、住院醫師決策與 JSON handlers
+- `Pages/Game.cshtml(.cs)` — 手術室畫面、住院醫師決策、結尾故事與 JSON handlers
 - `Pages/Shared/_PixelWard.cshtml` — 住院病房像素小動畫
-- `Pages/Shared/_WardStory.cshtml` — A 流住院小故事
+- `Pages/Shared/_WardStory.cshtml` — A 流住院小故事（開場）
 - `wwwroot/css/site.css` — Surgical Record 主題、CSS 棋子、心電圖面板、像素動畫、RWD
 - `wwwroot/js/site.js` — 棋盤互動、AJAX、Web Audio 音效與 BGM、Canvas 心電圖
 
