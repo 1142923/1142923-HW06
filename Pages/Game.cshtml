@@ -16,7 +16,7 @@
         winningLine = Model.Current.WinningLine,
         mode = Model.Current.Mode,
         lastMove = Model.Current.LastMove,
-        lastAiMove = Model.Current.LastAiMove,
+        lastOpponentMove = Model.Current.LastOpponentMove,
         result = Model.ResultText,
         singlePlayerWins = Model.Stats.SinglePlayerWins,
         singleComputerWins = Model.Stats.SingleComputerWins,
@@ -62,7 +62,7 @@
                             <polyline id="winPolyline" points="" pathLength="1"></polyline>
                         </svg>
                     </div>
-                    <div class="film-foot"><span>▰ 手術刀標記</span><span>◍ 病灶</span></div>
+                    <div class="film-foot"><span>✕ 交叉標記</span><span>○ 圈選標記</span></div>
                 </div>
             </section>
 
@@ -83,7 +83,7 @@
         <div class="game-stats" id="gameStats">
             <div><span id="statA">0</span><small id="statALabel">主治醫師</small></div>
             <div><span id="statD">0</span><small>穩定</small></div>
-            <div><span id="statB">0</span><small id="statBLabel">AI 住院醫師</small></div>
+            <div><span id="statB">0</span><small id="statBLabel">住院醫師</small></div>
         </div>
 
         <div class="controls">
@@ -101,11 +101,11 @@
 <div class="boot-overlay" id="bootOverlay">
     <div class="boot-card">
         <div class="boot-ward"><partial name="_PixelWard" /></div>
+        <partial name="_WardStory" />
         <div class="boot-pixel-bar" aria-hidden="true"></div>
         <p class="boot-line">SYSTEM BOOT · LOADING CASE #HW06</p>
         <div class="boot-case">CASE #HW06</div>
-        <p class="boot-role">主治醫師 / AI 住院醫師</p>
+        <p class="boot-role">主治醫師 ✕ / 住院醫師 ○</p>
         <button class="boot-btn" type="button" id="startOpBtn">▶ 開始手術 / START OPERATION</button>
-        <small>啟動後播放復古街機配樂</small>
     </div>
 </div>

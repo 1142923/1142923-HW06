@@ -45,7 +45,7 @@ public class GameModel : PageModel
             var mark = state.Turn;
             board[request.Cell] = mark;
             state.LastMove = request.Cell;
-            state.LastAiMove = -1;
+            state.LastOpponentMove = -1;
 
             var (winner, line) = GameService.Evaluate(board);
 
@@ -55,17 +55,17 @@ public class GameModel : PageModel
             }
             else if (state.Mode == GameService.Single)
             {
-                // 繳交版本鎖定：玩家先手 X，AI 住院醫師後手 O，Minimax 不敗
-                var ai = GameService.BestMove(board);
-                board[ai] = GameService.Circle;
-                state.LastAiMove = ai;
+                // 繳交版本規則：玩家先手 X，住院醫師後手 O，Minimax 完美防守
+                var opponentMove = GameService.BestMove(board);
+                board[opponentMove] = GameService.Circle;
+                state.LastOpponentMove = opponentMove;
                 (winner, line) = GameService.Evaluate(board);
 
                 if (winner != "") EndGame(state, winner, line, stats);
                 else
                 {
                     state.Turn = GameService.Cross;
-                    state.Status = "輪到主治醫師，請選擇下一刀。";
+                    state.Status = "輪到主治醫師（✕），請選擇下一格。";
                 }
             }
             else
@@ -73,8 +73,8 @@ public class GameModel : PageModel
                 // 雙人同機（加值功能）
                 state.Turn = mark == GameService.Cross ? GameService.Circle : GameService.Cross;
                 state.Status = state.Turn == GameService.Cross
-                    ? "輪到玩家 1（手術刀標記）。"
-                    : "輪到玩家 2（病灶圈選）。";
+                    ? "輪到玩家 1（✕）。"
+                    : "輪到玩家 2（○）。";
             }
 
             state.Board = new string(board);
@@ -103,8 +103,8 @@ public class GameModel : PageModel
     {
         Mode = mode == GameService.Two ? GameService.Two : GameService.Single,
         Status = mode == GameService.Two
-            ? "玩家 1（主治醫師）先手，請下刀。"
-            : "主治醫師先手（手術刀）。AI 住院醫師待命。"
+            ? "玩家 1（✕）先手，請選擇一格。"
+            : "主治醫師先手（✕）。住院醫師（○）待命。"
     };
 
     private static string ResultLabel(GameState state)
@@ -131,12 +131,12 @@ public class GameModel : PageModel
             }
             else if (winner == "O")
             {
-                state.Status = "OPERATION FAILED — AI 住院醫師接管。";
+                state.Status = "OPERATION FAILED — 住院醫師接管。";
                 stats.SingleComputerWins++;
             }
             else
             {
-                state.Status = "STABLE CONDITION — 平手，病灶未擴散。";
+                state.Status = "STABLE CONDITION — 平手，病況穩定。";
                 stats.SingleDraws++;
             }
         }
@@ -170,7 +170,7 @@ public class GameModel : PageModel
             winner = state.Winner,
             winningLine = state.WinningLine,
             lastMove = state.LastMove,
-            lastAiMove = state.LastAiMove,
+            lastOpponentMove = state.LastOpponentMove,
             mode = state.Mode,
             result = ResultLabel(state),
             singlePlayerWins = stats.SinglePlayerWins,

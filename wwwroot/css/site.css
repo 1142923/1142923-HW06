@@ -154,6 +154,18 @@ body::before {
 .ward-caption strong { display: block; color: var(--blue); font-size: .82rem; letter-spacing: .08em; }
 .ward-caption span { display: block; margin-top: 6px; color: var(--muted); font-size: .72rem; line-height: 1.7; }
 
+/* A 流住院小故事（放在像素動畫後面） */
+.ward-story {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 10px;
+    background: #fff;
+    border-left: 4px solid var(--red);
+}
+.ward-story strong { display: block; color: var(--red); font-size: .72rem; letter-spacing: .08em; }
+.ward-story p { margin: 5px 0 0; color: #475569; font-size: .72rem; line-height: 1.75; }
+.boot-card .ward-story { margin-top: 12px; text-align: left; }
+
 /* 像素動畫零件 */
 .ward-sun { animation: pulse 1.6s steps(1) infinite; }
 .ward-ecg { stroke-dasharray: .28 .72; animation: wardEcg 1.4s linear infinite; }
@@ -194,41 +206,10 @@ body::before {
 .mode-icons { display: flex; align-items: center; gap: 14px; height: 32px; }
 .mode-icons em { color: var(--muted); font-size: .68rem; font-style: normal; }
 
-/* 首頁小圖示：手術刀 */
-.icon-scalpel { position: relative; display: inline-block; width: 28px; height: 28px; }
-.icon-scalpel::before {
-    content: "";
-    position: absolute;
-    left: 11px;
-    top: 7px;
-    width: 6px;
-    height: 18px;
-    border-radius: 4px;
-    background: linear-gradient(var(--blue), #155e75);
-    transform: rotate(38deg);
-}
-.icon-scalpel::after {
-    content: "";
-    position: absolute;
-    left: 4px;
-    top: 3px;
-    width: 13px;
-    height: 11px;
-    background: linear-gradient(135deg, var(--red), #991b1b);
-    clip-path: polygon(0 100%, 100% 0, 78% 100%, 22% 70%);
-    transform: rotate(38deg);
-}
-
-/* 首頁小圖示：病灶 */
-.icon-lesion {
-    display: inline-block;
-    width: 28px;
-    height: 28px;
-    border-radius: 48% 52% 43% 57% / 55% 45% 60% 40%;
-    background: radial-gradient(circle at 38% 35%, var(--blue) 0 28%, var(--green) 29% 58%, rgba(34, 197, 94, .25) 59% 70%, transparent 71%);
-    box-shadow: 0 0 0 2px rgba(220, 38, 38, .18);
-    transform: rotate(-12deg);
-}
+/* 首頁小圖示：圈圈叉叉 */
+.mode-icons i { font-style: normal; font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.icon-cross { color: var(--red); text-shadow: 2px 0 rgba(11, 114, 133, .3); }
+.icon-circle { color: var(--blue); text-shadow: 2px 0 rgba(34, 197, 94, .35); }
 
 .mode-card strong { font-size: 1rem; }
 .mode-card small { color: var(--muted); font-size: .76rem; line-height: 1.7; }
@@ -384,46 +365,33 @@ body::before {
 .cell.x, .cell.o { cursor: default; }
 .board.thinking .cell:not(.x):not(.o) { pointer-events: none; opacity: .58; }
 
-/* 手術刀：藍色刀柄 + 紅色刀刃（不再是 ✕） */
-.cell.x::before {
+/* ✕ = 病歷紅叉（手術標記） */
+.cell.x::before, .cell.x::after {
     content: "";
     position: absolute;
-    left: 56%;
-    top: 60%;
+    left: 50%;
+    top: 50%;
     z-index: 2;
-    width: 13%;
-    height: 56%;
-    border-radius: 5px;
-    background: linear-gradient(180deg, var(--blue), #155e75);
-    box-shadow: inset 0 0 4px rgba(255, 255, 255, .35);
-    transform: translate(-50%, -50%) rotate(38deg);
+    width: 66%;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #dc2626, #991b1b);
+    box-shadow: 0 0 8px rgba(220, 38, 38, .4);
 }
-.cell.x::after {
-    content: "";
-    position: absolute;
-    left: 42%;
-    top: 32%;
-    z-index: 3;
-    width: 26%;
-    height: 30%;
-    background: linear-gradient(135deg, var(--red), #991b1b);
-    clip-path: polygon(0 100%, 100% 0, 78% 100%, 22% 70%);
-    filter: drop-shadow(0 0 5px rgba(220, 38, 38, .45));
-    transform: translate(-50%, -50%) rotate(38deg);
-}
-.cell.x.placed::before { animation: bladeHandle .3s steps(4) both; }
-.cell.x.placed::after { animation: bladeTip .3s steps(4) both; }
+.cell.x::before { transform: translate(-50%, -50%) rotate(45deg); }
+.cell.x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.cell.x.placed::before { animation: crossA .28s steps(4) both; }
+.cell.x.placed::after { animation: crossB .28s steps(4) both; }
 
-/* 病灶：不規則膿瘍 + 周圍小病灶點（不再是 ○） */
+/* ○ = 手術藍圓圈（圈選標記） */
 .cell.o::before {
     content: "";
     position: absolute;
-    inset: 15%;
+    inset: 17%;
     z-index: 2;
-    border-radius: 48% 52% 43% 57% / 55% 45% 60% 40%;
-    background: radial-gradient(circle at 38% 35%, var(--blue) 0 28%, var(--green) 29% 58%, rgba(34, 197, 94, .25) 59% 70%, transparent 71%);
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, .18), inset 0 0 12px rgba(15, 23, 42, .18);
-    transform: rotate(-12deg);
+    border: 4px solid var(--blue);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px rgba(11, 114, 133, .12), inset 0 0 12px rgba(11, 114, 133, .14);
 }
 .cell.o::after {
     content: "";
@@ -431,15 +399,17 @@ body::before {
     left: 50%;
     top: 50%;
     z-index: 3;
-    width: 8%;
-    height: 8%;
-    border-radius: 50%;
-    background: var(--red);
-    box-shadow: 12px -9px 0 -2px var(--red), -13px 8px 0 -2px var(--red), 3px 14px 0 -3px var(--blue);
+    width: 26%;
+    height: 26%;
     transform: translate(-50%, -50%);
+    border: 2px solid rgba(220, 38, 38, .38);
+    border-radius: 50%;
+    background:
+        linear-gradient(var(--red), var(--red)) center / 100% 2px no-repeat,
+        linear-gradient(var(--red), var(--red)) center / 2px 100% no-repeat;
 }
-.cell.o.placed::before { animation: lesionBlob .34s steps(5) both; }
-.cell.o.placed::after { animation: lesionDots .34s steps(5) both; }
+.cell.o.placed::before { animation: circleIn .34s steps(5) both; }
+.cell.o.placed::after { animation: circleCore .34s steps(5) both; }
 
 .cell.winning { animation: cellPulse .7s ease-in-out infinite alternate; }
 
@@ -567,19 +537,19 @@ body::before {
     40% { transform: scale(1); }
     60% { transform: scale(1.12); }
 }
-@keyframes bladeHandle {
-    from { transform: translate(-50%, -50%) rotate(38deg) scaleY(.15); opacity: 0; }
-    to { transform: translate(-50%, -50%) rotate(38deg) scaleY(1); opacity: 1; }
+@keyframes crossA {
+    from { transform: translate(-50%, -50%) rotate(45deg) scale(.1); opacity: 0; }
+    to { transform: translate(-50%, -50%) rotate(45deg) scale(1); opacity: 1; }
 }
-@keyframes bladeTip {
-    from { transform: translate(-50%, -50%) rotate(38deg) scale(.15); opacity: 0; }
-    to { transform: translate(-50%, -50%) rotate(38deg) scale(1); opacity: 1; }
+@keyframes crossB {
+    from { transform: translate(-50%, -50%) rotate(-45deg) scale(.1); opacity: 0; }
+    to { transform: translate(-50%, -50%) rotate(-45deg) scale(1); opacity: 1; }
 }
-@keyframes lesionBlob {
-    from { transform: rotate(-12deg) scale(.3); opacity: 0; }
-    to { transform: rotate(-12deg) scale(1); opacity: 1; }
+@keyframes circleIn {
+    from { transform: scale(.35) rotate(-40deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
 }
-@keyframes lesionDots {
+@keyframes circleCore {
     from { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
     to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }

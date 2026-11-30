@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace TicTacToeHW06.Services;
 
-/// <summary>井字棋規則、Minimax AI 與 Session 狀態。</summary>
+/// <summary>井字棋規則、Minimax 完美防守與 Session 狀態。</summary>
 public static class GameService
 {
     public const char Empty = ' ';
@@ -49,7 +49,7 @@ public static class GameService
         return ("", []);
     }
 
-    /// <summary>Minimax：电脑(O) 完美防守，深度加分讓勝利更快、失敗更慢。</summary>
+    /// <summary>Minimax：住院醫師（○）完美防守，深度加分讓勝利更快、失敗更慢。</summary>
     public static int BestMove(char[] board)
     {
         var bestScore = int.MinValue;
@@ -115,8 +115,8 @@ public sealed class GameState
     public string Winner { get; set; } = "";
     public int[] WinningLine { get; set; } = [];
     public int LastMove { get; set; } = -1;
-    public int LastAiMove { get; set; } = -1;
-    public string Status { get; set; } = "主治醫師先手（手術刀），請選擇一格。";
+    public int LastOpponentMove { get; set; } = -1;
+    public string Status { get; set; } = "主治醫師先手（✕），請選擇一格。";
 }
 
 public sealed class StatsState

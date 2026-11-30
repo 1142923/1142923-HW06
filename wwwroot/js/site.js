@@ -162,7 +162,7 @@
 
         function click() { tone(210, 0.035, 'square', 0.05); noise(0.045, 0.045); }
         function beep() { tone(880, 0.055, 'square', 0.055); }
-        function ai() { tone(330, 0.05, 'sawtooth', 0.04); noise(0.09, 0.025, 0.01); }
+        function opponent() { tone(330, 0.05, 'sawtooth', 0.04); noise(0.09, 0.025, 0.01); }
         function win() { [72, 76, 79, 84].forEach((n, i) => tone(midi(n), 0.16, 'square', 0.06, i * 0.09)); }
         function lose() { [67, 64, 60, 55].forEach((n, i) => tone(midi(n), 0.18, 'sawtooth', 0.05, i * 0.1)); }
         function draw() { tone(392, 0.14, 'square', 0.05); tone(392, 0.14, 'square', 0.05, 0.22); }
@@ -175,7 +175,7 @@
         }
 
         refreshButtons();
-        return { begin, toggleSfx, toggleMusic, click, beep, ai, win, lose, draw };
+        return { begin, toggleSfx, toggleMusic, click, beep, opponent, win, lose, draw };
     })();
 
     document.querySelectorAll('#soundToggle').forEach((btn) => btn.addEventListener('click', () => Sound.toggleSfx()));
@@ -303,7 +303,7 @@
         mode: init.mode || 'single',
         turn: init.turn || 'X',
         lastMove: init.lastMove ?? -1,
-        lastAiMove: init.lastAiMove ?? -1,
+        lastOpponentMove: init.lastOpponentMove ?? -1,
         result: init.result || '',
         stats: {
             singlePlayerWins: init.singlePlayerWins || 0,
@@ -336,8 +336,8 @@
     const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const isTwo = () => state.mode === 'two';
     const nameOf = (mark) => {
-        if (mark === 'X') return isTwo() ? '玩家 1（手術刀）' : '手術刀';
-        return isTwo() ? '玩家 2（病灶）' : '病灶';
+        if (mark === 'X') return isTwo() ? '玩家 1（✕）' : '主治醫師（✕）';
+        return isTwo() ? '玩家 2（○）' : '住院醫師（○）';
     };
 
     function renderBoard(previousBoard) {
@@ -375,7 +375,7 @@
             : { a: s.singlePlayerWins, b: s.singleComputerWins, d: s.singleDraws };
 
         statEls.aLabel.textContent = isTwo() ? '玩家 1' : '主治醫師';
-        statEls.bLabel.textContent = isTwo() ? '玩家 2' : 'AI 住院醫師';
+        statEls.bLabel.textContent = isTwo() ? '玩家 2' : '住院醫師';
         [['a', values.a], ['b', values.b], ['d', values.d]].forEach(([key, value]) => {
             const el = statEls[key];
             if (!el) return;
@@ -440,7 +440,7 @@
         state.winningLine = data.winningLine || [];
         state.turn = data.turn || '';
         state.lastMove = data.lastMove;
-        state.lastAiMove = data.lastAiMove;
+        state.lastOpponentMove = data.lastOpponentMove;
         state.result = data.result || '';
         state.stats = {
             singlePlayerWins: data.singlePlayerWins,
@@ -471,8 +471,8 @@
         clearWinLine();
         if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 130);
 
-        if (data.lastAiMove >= 0) {
-            Sound.ai();
+        if (data.lastOpponentMove >= 0) {
+            Sound.opponent();
             Ecg.pulse(0.7);
             setTimeout(() => playOutcome(state.winner), 260);
         } else {
@@ -499,7 +499,7 @@
         busy = true;
         boardEl.classList.add('thinking');
         statusBar.classList.add('thinking');
-        statusText.textContent = isTwo() ? '切換醫師中，請稍候…' : 'AI 住院醫師分析中…';
+        statusText.textContent = isTwo() ? '切換醫師中，請稍候…' : '住院醫師思考中…';
         Sound.click();
         Ecg.pulse(0.85);
 
