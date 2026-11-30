@@ -59,7 +59,7 @@ public class GameModel : PageModel
             }
             else if (state.Mode == GameService.Single)
             {
-                // 繳交版本規則：玩家先手 X，住院醫師後手 O，Minimax 完美防守
+                // 繳交版本規則：玩家先手 X，病毒後手 O，Minimax 完美防守
                 var opponentMove = GameService.BestMove(board);
                 board[opponentMove] = GameService.Circle;
                 state.LastOpponentMove = opponentMove;
@@ -108,7 +108,7 @@ public class GameModel : PageModel
         Mode = mode == GameService.Two ? GameService.Two : GameService.Single,
         Status = mode == GameService.Two
             ? "玩家 1（✕）先手，請選擇一格。"
-            : "主治醫師先手（✕）。住院醫師（○）待命。"
+            : "主治醫師先手（✕）。病毒（○）待命。"
     };
 
     private static string ResultLabel(GameState state)
@@ -132,18 +132,18 @@ public class GameModel : PageModel
         if (!state.GameOver) return "";
 
         if (state.Winner == "draw")
-            return "九格全部標記，刀口與病灶僵持到最後。蘇阿琳的體溫維持在 37.5 度，心電圖穩定地跑著。主治醫師在病歷角落圈起一行字：「觀察中，暫不追加處置。」明天再量一次體溫，若 A 流沒有反撲，就能轉為普通病房追蹤。";
+            return "九格全部標記，刀口與病毒僵持到最後。蘇阿琳的體溫維持在 37.5 度，心電圖穩定地跑著。主治醫師在病歷角落圈起一行字：「觀察中，暫不追加處置。」明天再量一次體溫，若病毒沒有反撲，就能轉為普通病房追蹤。";
 
         if (state.Mode == GameService.Two)
         {
             var winner = state.Winner == "X" ? "玩家 1" : "玩家 2";
-            return $"{winner}的標記連成三格，會診順利收尾。兩位醫師互相點頭，蘇阿琳的 A 流快篩轉為陰性。拔掉點滴後，她終於能下床走到窗邊，看一眼久違的陽光。";
+            return $"{winner}的標記連成三格，會診順利收尾。兩位醫師互相點頭，蘇阿琳的病毒快篩轉為陰性。拔掉點滴後，她終於能下床走到窗邊，看一眼久違的陽光。";
         }
 
         if (state.Winner == "X")
-            return "刀口精準連線，病灶完全切除。蘇阿琳的體溫在傍晚降回 36.8 度，喉嚨也不痛了，A 流終於被壓住。主治醫師簽名交班給住院醫師：「今晚持續觀察，明天出院。」病歷上蓋下紅章，手術圓滿結束。";
+            return "刀口精準連線，病毒完全切除。蘇阿琳的體溫在傍晚降回 36.8 度，喉嚨也不痛了，病毒終於被壓住。主治醫師在病歷簽名：「病毒已清除，今晚持續觀察，明天出院。」病歷上蓋下紅章，手術圓滿結束。";
 
-        return "病灶擴散速度超出預期，住院醫師接過器械完成縫合。蘇阿琳仍在發燒，心電圖的嗶聲急了起來。主治醫師在病歷寫下「修訂醫囑」與「隔離觀察」，明早再開一次會診。護理師把點滴流速調慢，留給她一個漫長卻安靜的夜晚。";
+        return "病毒擴散速度超出預期，搶先佔滿棋盤。主治醫師接過器械完成縫合，蘇阿琳仍在發燒，心電圖的嗶聲急了起來。病歷上寫下「修訂醫囑」與「隔離觀察」，明早再開一次會診。護理師把點滴流速調慢，留給她一個漫長卻安靜的夜晚。";
     }
 
     private static void EndGame(GameState state, string winner, int[] line, StatsState stats)
@@ -162,7 +162,7 @@ public class GameModel : PageModel
             }
             else if (winner == "O")
             {
-                state.Status = "OPERATION FAILED — 住院醫師接管。";
+                state.Status = "OPERATION FAILED — 病毒擴散。";
                 stats.SingleComputerWins++;
             }
             else

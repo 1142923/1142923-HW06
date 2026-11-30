@@ -49,7 +49,7 @@ public static class GameService
         return ("", []);
     }
 
-    /// <summary>Minimax：住院醫師（○）完美防守，深度加分讓勝利更快、失敗更慢。</summary>
+    /// <summary>Minimax：病毒（○）完美防守，深度加分讓勝利更快、失敗更慢。</summary>
     public static int BestMove(char[] board)
     {
         var bestScore = int.MinValue;

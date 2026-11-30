@@ -339,7 +339,7 @@
     const isTwo = () => state.mode === 'two';
     const nameOf = (mark) => {
         if (mark === 'X') return isTwo() ? '玩家 1（✕）' : '主治醫師（✕）';
-        return isTwo() ? '玩家 2（○）' : '住院醫師（○）';
+        return isTwo() ? '玩家 2（○）' : '病毒（○）';
     };
 
     function renderBoard(previousBoard) {
@@ -377,7 +377,7 @@
             : { a: s.singlePlayerWins, b: s.singleComputerWins, d: s.singleDraws };
 
         statEls.aLabel.textContent = isTwo() ? '玩家 1' : '主治醫師';
-        statEls.bLabel.textContent = isTwo() ? '玩家 2' : '住院醫師';
+        statEls.bLabel.textContent = isTwo() ? '玩家 2' : '病毒';
         [['a', values.a], ['b', values.b], ['d', values.d]].forEach(([key, value]) => {
             const el = statEls[key];
             if (!el) return;
@@ -531,7 +531,7 @@
         busy = true;
         boardEl.classList.add('thinking');
         statusBar.classList.add('thinking');
-        statusText.textContent = isTwo() ? '切換醫師中，請稍候…' : '住院醫師思考中…';
+        statusText.textContent = isTwo() ? '切換醫師中，請稍候…' : '病毒思考中…';
         Sound.click();
         Ecg.pulse(0.85);
 

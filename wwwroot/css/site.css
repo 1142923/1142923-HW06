@@ -178,8 +178,8 @@ body::before {
     background: #fff;
     border-left: 4px solid var(--red);
 }
-.ward-story strong { display: block; color: var(--red); font-size: .72rem; letter-spacing: .08em; }
-.ward-story p { margin: 5px 0 0; color: #475569; font-size: .72rem; line-height: 1.75; }
+.ward-story strong { display: block; color: var(--red); font-size: .82rem; letter-spacing: .08em; }
+.ward-story p { margin: 6px 0 0; color: #475569; font-size: .96rem; line-height: 1.9; }
 .boot-card .ward-story { margin-top: 12px; text-align: left; }
 
 /* 像素動畫零件 */
@@ -514,7 +514,7 @@ body::before {
 .ending-card strong { display: block; color: var(--green); font-size: .92rem; letter-spacing: .08em; }
 .ending-card.failed strong { color: var(--red); }
 .ending-card.stable strong { color: #a16207; }
-.ending-card p { margin: 8px 0 0; color: #475569; font-size: .8rem; line-height: 1.9; }
+.ending-card p { margin: 8px 0 0; color: #475569; font-size: .98rem; line-height: 1.9; }
 
 /* ---------- 開場像素動畫 ---------- */
 .boot-overlay {
@@ -531,6 +531,8 @@ body::before {
 .boot-overlay.dismiss { opacity: 0; pointer-events: none; }
 .boot-card {
     width: min(460px, 94vw);
+    max-height: 94vh;
+    overflow-y: auto;
     padding: 22px;
     text-align: center;
     background: #fff;
