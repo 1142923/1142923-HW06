@@ -126,10 +126,26 @@ body::before {
     padding-bottom: 4px;
     border-bottom: 4px solid var(--red);
     color: var(--blue);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
     font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900;
     letter-spacing: .03em;
 }
 .sub-title { margin: 10px 0 6px; color: var(--green); font-weight: 700; letter-spacing: .14em; }
+.patient-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin: 10px auto 12px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid var(--blue);
+    color: #475569;
+    font-size: .78rem;
+}
+.patient-strip b { margin-right: 4px; color: var(--blue); }
+.patient-line { margin-top: 5px; color: var(--blue); font-size: .68rem; font-weight: 700; letter-spacing: .06em; }
 .lead { margin: 0; max-width: 760px; color: #475569; font-size: .86rem; line-height: 1.9; }
 .lead b { color: var(--blue); }
 

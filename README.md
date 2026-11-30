@@ -1,6 +1,6 @@
 # 1142923 HW06 — Surgical Record 井字棋
 
-以 **ASP.NET Core Web App (Razor Pages) / C#** 製作的井字棋網頁遊戲，風格為 **Surgical Record（手術病歷）**：棋盤是 X 光片／病歷表，玩家是**主治醫師**，對手是**住院醫師**。
+以 **ASP.NET Core Web App (Razor Pages) / C#** 製作的井字棋網頁遊戲，風格為 **Surgical Record（手術病歷）**：病號為**蘇阿琳**（身份證字號 `1142923`），診斷為 **A 型流感（A 流）**；棋盤是 X 光片／病歷表，玩家是**主治醫師**，對手是**住院醫師**。
 
 ## 作業需求對應
 

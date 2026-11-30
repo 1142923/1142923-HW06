@@ -34,6 +34,7 @@
         <div>
             <div class="case-id">CASE #HW06</div>
             <div class="chart-kicker">OPERATING ROOM / LIVE RECORD</div>
+            <div class="patient-line">蘇阿琳 · 1142923 · A 流</div>
         </div>
         <div class="barcode" aria-hidden="true"></div>
         <div class="chart-clock"><span id="caseClock">00:00:00</span><small id="modeLabel">@(Model.Current.Mode == "two" ? "2P CONSULT" : "1P SURGERY")</small></div>
@@ -102,7 +103,7 @@
         </div>
     </div>
 
-    <footer class="chart-footer">CASE #HW06 · 1142923 · SURGICAL RECORD / TIC-TAC-TOE</footer>
+    <footer class="chart-footer">CASE #HW06 · 蘇阿琳 · 1142923 · A 流 · SURGICAL RECORD / TIC-TAC-TOE</footer>
 </div>
 
 <div class="boot-overlay" id="bootOverlay">
@@ -112,6 +113,7 @@
         <div class="boot-pixel-bar" aria-hidden="true"></div>
         <p class="boot-line">SYSTEM BOOT · LOADING CASE #HW06</p>
         <div class="boot-case">CASE #HW06</div>
+        <p class="boot-role">病號 蘇阿琳 · 身份證 1142923 · A 流</p>
         <p class="boot-role">主治醫師 ✕ / 住院醫師 ○</p>
         <button class="boot-btn" type="button" id="startOpBtn">▶ 開始手術 / START OPERATION</button>
     </div>
