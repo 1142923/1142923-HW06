@@ -424,6 +424,10 @@
         const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
 
         winPolyline.setAttribute('points', buildWavePoints());
+        // 波形以 non-scaling-stroke 在螢幕空間繪製，需留足 dash 長度才能從第一格畫到第三格
+        const waveLength = Math.max(winPolyline.getTotalLength(), Math.ceil(length * 4));
+        winPolyline.style.strokeDasharray = `${waveLength}`;
+        winPolyline.style.strokeDashoffset = `${waveLength}`;
         winWave.style.left = `${startX}px`;
         winWave.style.top = `${startY - 15}px`;
         winWave.style.width = `${length}px`;

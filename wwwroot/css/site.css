@@ -431,8 +431,8 @@ body::before {
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
     filter: drop-shadow(0 0 5px var(--green));
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
 }
 .win-wave.show polyline { animation: drawWave .48s cubic-bezier(.2, .8, .2, 1) forwards; }
 
@@ -489,7 +489,10 @@ body::before {
     font-size: .62rem;
     letter-spacing: .12em;
 }
-.ending-card.show { display: block; animation: endingIn .42s steps(6) both; }
+.ending-card.show { display: block; animation: endingPop .55s cubic-bezier(.2, .9, .25, 1.18) both; }
+.ending-card.show::before { animation: endingTagIn .3s .08s ease-out both; }
+.ending-card.show strong { animation: endingTitleIn .36s .12s ease-out both; }
+.ending-card.show p { animation: endingTextIn .44s .22s ease-out both; }
 .ending-card.failed { border-color: var(--red); border-left-color: var(--red); box-shadow: 4px 4px 0 rgba(220, 38, 38, .18); }
 .ending-card.stable { border-color: #ca8a04; border-left-color: #ca8a04; box-shadow: 4px 4px 0 rgba(202, 138, 4, .18); }
 .ending-card strong { display: block; color: var(--green); font-size: .92rem; letter-spacing: .08em; }
@@ -587,8 +590,21 @@ body::before {
 }
 @keyframes drawWave { to { stroke-dashoffset: 0; } }
 @keyframes bump { 50% { transform: scale(1.22); } }
-@keyframes endingIn {
-    from { opacity: 0; transform: translateY(10px); }
+@keyframes endingPop {
+    0% { opacity: 0; transform: translateY(18px) scale(.92); }
+    60% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes endingTagIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes endingTitleIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes endingTextIn {
+    from { opacity: 0; transform: translateY(9px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
