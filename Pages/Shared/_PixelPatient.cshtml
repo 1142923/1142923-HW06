@@ -1,0 +1,63 @@
+@* 病人像素動畫：蘇阿琳在病房裡揮手，一邊讀資料結構與計算機網路 *@
+<svg class="pixel-patient" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="patientPixelTitle" shape-rendering="crispEdges">
+    <title id="patientPixelTitle">蘇阿琳像素動畫</title>
+
+    <rect x="0" y="0" width="240" height="80" fill="#eaf6f8" />
+    <g stroke="#bae6fd" stroke-width="1">
+        <path d="M0 20H240M0 40H240M0 60H240M40 0V80M80 0V80M120 0V80M160 0V80M200 0V80" />
+    </g>
+
+    <text x="10" y="14" font-size="8" fill="#0b7285" font-family="monospace">蘇阿琳 · 觀察中</text>
+
+    <!-- 病床 -->
+    <rect x="16" y="58" width="208" height="6" fill="#94a3b8" />
+    <rect x="24" y="64" width="6" height="12" fill="#64748b" />
+    <rect x="206" y="64" width="6" height="12" fill="#64748b" />
+    <rect x="30" y="46" width="30" height="12" fill="#fff" stroke="#0b7285" stroke-width="1" />
+
+    <!-- 病人：手術衣 -->
+    <rect x="58" y="46" width="92" height="14" fill="#22c55e" />
+    <rect x="58" y="46" width="92" height="3" fill="#16a34a" />
+
+    <!-- 頭髮與臉 -->
+    <rect x="34" y="20" width="32" height="10" fill="#1e293b" />
+    <rect x="34" y="26" width="5" height="18" fill="#1e293b" />
+    <rect x="62" y="26" width="5" height="18" fill="#1e293b" />
+    <rect x="38" y="26" width="26" height="22" fill="#fde68a" stroke="#0b7285" stroke-width="1" />
+    <rect class="patient-eye" x="43" y="34" width="3" height="3" fill="#0f172a" />
+    <rect class="patient-eye" x="56" y="34" width="3" height="3" fill="#0f172a" />
+    <rect x="40" y="40" width="4" height="2" fill="#f87171" />
+    <rect x="59" y="40" width="4" height="2" fill="#f87171" />
+    <path d="M46 41h10" fill="none" stroke="#dc2626" stroke-width="2" />
+
+    <!-- 揮手 -->
+    <g class="patient-hand">
+        <rect x="69" y="38" width="4" height="14" fill="#fde68a" />
+        <rect x="65" y="31" width="11" height="8" fill="#fde68a" stroke="#0b7285" stroke-width="1" />
+        <rect x="66" y="27" width="2" height="4" fill="#fde68a" />
+        <rect x="70" y="27" width="2" height="4" fill="#fde68a" />
+        <rect x="74" y="28" width="2" height="3" fill="#fde68a" />
+    </g>
+
+    <!-- 課本：資料結構 / 計算機網路 -->
+    <g class="patient-book">
+        <rect x="104" y="38" width="52" height="22" fill="#fff" stroke="#0b7285" stroke-width="1" />
+        <path d="M130 38V60" stroke="#0b7285" stroke-width="1" />
+        <path d="M108 45H126M108 49H124M134 45H151M134 49H149" stroke="#94a3b8" stroke-width="1" />
+        <text x="108" y="57" font-size="8" fill="#0b7285" font-family="monospace">DS / CN</text>
+    </g>
+
+    <!-- 點滴 -->
+    <rect x="198" y="16" width="2" height="42" fill="#64748b" />
+    <rect x="189" y="10" width="18" height="12" fill="#bae6fd" stroke="#0b7285" stroke-width="1" />
+    <path class="iv-drip" d="M198 22V36" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="2 3" />
+
+    <!-- 心跳 -->
+    <g class="pixel-heart">
+        <rect x="176" y="20" width="4" height="4" fill="#dc2626" />
+        <rect x="182" y="20" width="4" height="4" fill="#dc2626" />
+        <rect x="176" y="24" width="10" height="4" fill="#dc2626" />
+        <rect x="178" y="28" width="6" height="3" fill="#dc2626" />
+        <rect x="180" y="31" width="2" height="2" fill="#dc2626" />
+    </g>
+</svg>

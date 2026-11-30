@@ -483,6 +483,23 @@ body::before {
 .vitals strong { color: #fff; font-size: 1.4rem; }
 .monitor-note { margin: 12px 0 0; color: #94a3b8; font-size: .68rem; line-height: 1.6; }
 
+.side-stack { display: flex; flex-direction: column; gap: 12px; }
+.patient-anim {
+    padding: 8px;
+    background: #f0fbff;
+    border: 2px solid var(--blue);
+    box-shadow: 4px 4px 0 rgba(11, 114, 133, .16);
+}
+.pixel-patient {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+.patient-eye { transform-box: fill-box; transform-origin: center; animation: patientBlink 3.2s steps(1) infinite; }
+.patient-hand { transform-box: fill-box; transform-origin: bottom center; animation: patientWave 1.1s steps(4) infinite alternate; }
+.patient-book { transform-box: fill-box; transform-origin: center; animation: bookBob 1.8s steps(2) infinite alternate; }
+
 .game-stats { display: flex; justify-content: center; gap: 32px; margin: 18px 0; }
 .game-stats > div { display: flex; flex-direction: column; align-items: center; }
 .game-stats span { color: var(--blue); font-size: 1.6rem; font-weight: 800; }
@@ -590,6 +607,18 @@ body::before {
     20% { transform: scale(1.18); }
     40% { transform: scale(1); }
     60% { transform: scale(1.12); }
+}
+@keyframes patientBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(.15); }
+}
+@keyframes patientWave {
+    from { transform: rotate(-18deg); }
+    to { transform: rotate(16deg); }
+}
+@keyframes bookBob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-2px); }
 }
 @keyframes crossA {
     from { transform: translate(-50%, -50%) rotate(45deg) scale(.1); opacity: 0; }
