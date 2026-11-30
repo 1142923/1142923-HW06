@@ -151,15 +151,20 @@ body::before {
 
 /* 住院像素小動畫 */
 .ward-banner {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(190px, 280px) minmax(0, 1fr);
+    grid-template-areas: "ward story" "caption story";
     align-items: center;
-    gap: 18px;
+    gap: 12px 18px;
     margin: 16px 0 22px;
     padding: 10px 14px;
     border: 2px solid var(--blue);
     background: #f0fbff;
     box-shadow: 4px 4px 0 rgba(11, 114, 133, .16);
 }
+.ward-banner > .pixel-ward { grid-area: ward; width: 100%; max-width: 280px; height: auto; }
+.ward-banner > .ward-caption { grid-area: caption; }
+.ward-banner > .ward-story { grid-area: story; min-width: 0; }
 .pixel-ward {
     display: block;
     width: 240px;
@@ -498,7 +503,7 @@ body::before {
     box-shadow: 4px 4px 0 rgba(34, 197, 94, .18);
 }
 .ending-card::before {
-    content: "DISCHARGE SUMMARY / 結尾病歷";
+    content: "CHAPTER 2 / 第二章 · 結尾病歷";
     display: block;
     margin-bottom: 6px;
     color: var(--muted);
@@ -638,8 +643,8 @@ body::before {
     .chart-body { padding: 16px 14px 16px 26px; }
     .chart-body::before { left: 12px; }
     .chart-body::after { display: none; }
-    .ward-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .pixel-ward { width: 100%; max-width: 300px; height: auto; }
+    .ward-banner { grid-template-columns: 1fr; grid-template-areas: "ward" "caption" "story"; gap: 10px; }
+    .ward-banner > .pixel-ward { max-width: 300px; }
     .mode-grid, .info-grid { grid-template-columns: 1fr; }
     .chart-actions { gap: 8px; }
     .game-stats { gap: 18px; }
