@@ -806,6 +806,70 @@ body {
 .boot-btn { background: #fff; color: #1f2937; font-family: inherit; border: 1px solid #94a3b8; box-shadow: none; font-weight: 600; }
 .boot-btn:hover { background: #f1f5f9; color: #1f2937; border-color: #64748b; }
 
+/* ---------- 粉色與橘色點綴（保持細線與紙本感） ---------- */
+:root {
+    --pink: #d46b8c;
+    --orange: #d97a2b;
+}
+.chart-header,
+.chart-header.compact { background: #fff5f7; border-bottom-color: var(--pink); }
+.case-id { color: var(--orange); }
+.chart-kicker { color: var(--pink); }
+.chart-clock { color: var(--orange); }
+.main-title { color: var(--orange); border-bottom-color: var(--pink); }
+.lead b { color: var(--orange); }
+
+.patient-strip { border-color: var(--pink); }
+.patient-strip b { color: var(--orange); }
+.ward-banner { background: #fff8f6; border-color: var(--pink); }
+.ward-caption strong { color: var(--orange); }
+.ward-story { border-left-color: var(--pink); }
+.ward-story strong { color: var(--pink); }
+
+.mode-card:hover, .mode-card:focus-visible { border-color: var(--orange); }
+.mode-tag, .main-mode + .mode-card .mode-tag { color: var(--pink); }
+.mode-cta { background: var(--pink); color: #fff; }
+.mode-cta.ghost { background: var(--orange); }
+.info-block b { color: var(--orange); }
+.stat-table td { color: var(--orange); }
+
+.chart-btn { background: var(--orange); border-color: var(--orange); color: #fff; }
+.chart-btn:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+.chart-btn.alt, .chart-btn.ghost { background: #fff; color: var(--orange); border-color: var(--orange); }
+.chart-btn.alt:hover, .chart-btn.ghost:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+.status-bar { border-left-color: var(--pink); }
+.status-dot { background: var(--pink); box-shadow: 0 0 0 2px rgba(212, 107, 140, .14); }
+.status-bar.success .result-badge { color: var(--pink); border-color: var(--pink); }
+.status-bar.failed .result-badge { color: var(--orange); border-color: var(--orange); }
+
+.film-meta, .film-foot { color: var(--orange); }
+.cell:hover:not(.x):not(.o) { border-color: var(--orange); }
+.cell.x::before, .cell.x::after { background: var(--orange); }
+.cell.o::before { border-color: var(--pink); }
+.cell.o::after { border-color: var(--pink); }
+
+.monitor { border-color: var(--pink); }
+.monitor-title, .monitor-live { color: var(--orange); }
+.vitals strong { color: var(--orange); }
+.patient-anim { border-color: var(--orange); }
+.pixel-heart rect { fill: var(--pink); }
+
+.game-stats span { color: var(--orange); }
+.ending-card { border-left-color: var(--pink); }
+.ending-card::before { color: var(--pink); }
+.ending-card strong,
+.ending-card.failed strong,
+.ending-card.stable strong { color: var(--orange); }
+
+.chart-footer { color: var(--orange); }
+.boot-overlay { background: rgba(255, 245, 247, .97); }
+.boot-card { border-color: var(--pink); }
+.boot-line, .boot-role { color: var(--orange); }
+.boot-case { color: var(--pink); }
+.boot-btn { background: var(--pink); border-color: var(--pink); color: #fff; }
+.boot-btn:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 860px) {
     .game-main { grid-template-columns: 1fr; }
