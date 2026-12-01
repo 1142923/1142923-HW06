@@ -582,6 +582,17 @@ body::before {
 .boot-line { margin: 0; color: var(--blue); font-size: .7rem; letter-spacing: .1em; }
 .boot-case { margin: 10px 0 4px; color: var(--red); font-size: 1.8rem; font-weight: 800; }
 .boot-role { margin: 0 0 18px; color: var(--muted); font-size: .82rem; }
+.boot-story {
+    display: none;
+    margin: 12px 0 14px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--pink);
+    text-align: left;
+}
+.boot-story.show { display: block; animation: endingPop .42s ease-out both; }
+.boot-story strong { display: block; color: var(--pink); font-size: .78rem; }
+.boot-story p { margin: 6px 0 0; color: #334155; font-size: .84rem; line-height: 1.8; }
 .boot-btn {
     padding: 10px 16px;
     color: #fff;

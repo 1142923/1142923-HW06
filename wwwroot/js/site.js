@@ -356,6 +356,12 @@
         Sound.begin();
         const overlay = document.getElementById('bootOverlay');
         if (!overlay) return;
+        const story = overlay.querySelector('.boot-story');
+        if (story && !story.classList.contains('show')) {
+            story.classList.add('show');
+            startButton.textContent = '▶ 進入手術室';
+            return;
+        }
         overlay.classList.add('dismiss');
         setTimeout(() => overlay.remove(), 400);
     });
