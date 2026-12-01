@@ -168,6 +168,37 @@
         function draw() { tone(392, 0.14, 'square', 0.05); tone(392, 0.14, 'square', 0.05, 0.22); }
         function boot() { [60, 64, 67, 72].forEach((n, i) => tone(midi(n), 0.09, 'square', 0.05, i * 0.06)); }
 
+        // 連線時的「咻」：頻率與濾鏡一起掃過去
+        function whoosh() {
+            if (!sfxOn) return;
+            const c = ensure();
+            if (!c) return;
+            const now = c.currentTime;
+            const osc = c.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(1500, now + 0.18);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.44);
+
+            const filter = c.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.Q.value = 1.4;
+            filter.frequency.setValueAtTime(420, now);
+            filter.frequency.exponentialRampToValueAtTime(2600, now + 0.2);
+            filter.frequency.exponentialRampToValueAtTime(700, now + 0.44);
+
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(sfxGain);
+            osc.start(now);
+            osc.stop(now + 0.48);
+        }
+
         function begin() {
             ensure();
             if (musicOn) startMusic();
@@ -175,7 +206,7 @@
         }
 
         refreshButtons();
-        return { begin, toggleSfx, toggleMusic, click, beep, opponent, win, lose, draw };
+        return { begin, toggleSfx, toggleMusic, click, beep, opponent, win, lose, draw, whoosh };
     })();
 
     document.querySelectorAll('#soundToggle').forEach((btn) => btn.addEventListener('click', () => Sound.toggleSfx()));
@@ -197,13 +228,14 @@
     /* ---------------- 即時心電圖 ---------------- */
     const Ecg = (() => {
         const canvas = document.getElementById('ecgCanvas');
-        const noop = { pulse() {}, setSustain() {} };
+        const noop = { pulse() {}, setSustain() {}, lightning() {} };
         if (!canvas || !canvas.getContext) return noop;
 
         const ctx = canvas.getContext('2d');
         let w = 0, h = 0, dpr = 1;
         let samples = [];
         let phase = 0, spike = 0, sustained = false;
+        let lightningStart = 0, lightningActive = false;
 
         function resize() {
             const rect = canvas.getBoundingClientRect();
@@ -239,8 +271,8 @@
             ctx.stroke();
 
             ctx.strokeStyle = '#22c55e';
-            ctx.lineWidth = 2;
-            ctx.shadowBlur = 8;
+            ctx.lineWidth = lightningActive ? 4 : 2;
+            ctx.shadowBlur = lightningActive ? 14 : 8;
             ctx.shadowColor = '#22c55e';
             ctx.beginPath();
             samples.forEach((value, index) => {
@@ -249,6 +281,39 @@
             });
             ctx.stroke();
             ctx.shadowBlur = 0;
+
+            if (lightningActive) {
+                const progress = Math.min(1, (performance.now() - lightningStart) / 700);
+                const boltW = w * 0.75;
+                const offset = -boltW + progress * (w + boltW);
+                const alpha = progress > 0.78 ? Math.max(0, (1 - progress) / 0.22) : 1;
+                const points = [
+                    [0, .52], [.10, .18], [.20, .72], [.30, .28],
+                    [.42, .80], [.52, .22], [.64, .70], [.74, .30],
+                    [.86, .66], [1, .50]
+                ];
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(offset, 0);
+                ctx.beginPath();
+                points.forEach(([px, py], i) => {
+                    const x = px * boltW;
+                    const y = py * h;
+                    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 6;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = '#ff8ab0';
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#ffb3c9';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            }
 
             const last = samples[samples.length - 1];
             ctx.fillStyle = '#fff';
@@ -260,6 +325,7 @@
         function frame() {
             phase = (phase + 0.012) % 1;
             spike *= 0.9;
+            if (lightningActive && performance.now() - lightningStart > 700) lightningActive = false;
             const extra = sustained ? 0.26 + 0.12 * Math.sin(performance.now() / 70) : 0;
             let y = h * 0.64 - (baseWave(phase) + spike + extra) * h * 0.34;
             y = Math.max(3, Math.min(h - 3, y));
@@ -275,7 +341,8 @@
 
         return {
             pulse(value) { spike = Math.max(spike, value || 1); },
-            setSustain(value) { sustained = !!value; }
+            setSustain(value) { sustained = !!value; },
+            lightning() { lightningStart = performance.now(); lightningActive = true; }
         };
     })();
 
@@ -501,7 +568,13 @@
         if (modeLabel) modeLabel.textContent = isTwo() ? '2P CONSULT' : '1P SURGERY';
 
         clearWinLine();
-        if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 130);
+        if (state.winningLine.length === 3) {
+            setTimeout(() => {
+                drawWinLine(state.winningLine);
+                Sound.whoosh();
+                Ecg.lightning();
+            }, 130);
+        }
 
         if (data.lastOpponentMove >= 0) {
             Sound.opponent();
