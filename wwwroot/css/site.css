@@ -681,7 +681,7 @@ body::before {
 body {
     background: #eceef0;
     color: #1f2937;
-    font-family: "ZCOOL KuaiLe", "Comic Sans MS", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
 }
 .chart-shell {
     border: 1px solid #d3d9df;
