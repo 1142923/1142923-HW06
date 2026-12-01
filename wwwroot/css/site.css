@@ -443,11 +443,11 @@ body::before {
     transform-origin: left center;
     transition: opacity .12s ease;
 }
-.win-wave.show { opacity: 1; }
+.win-wave.show { opacity: 1; animation: waveFlash .8s ease-out forwards; }
 .win-wave polyline {
     fill: none;
     stroke: var(--green);
-    stroke-width: 3;
+    stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
@@ -455,7 +455,7 @@ body::before {
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
 }
-.win-wave.show polyline { animation: drawWave .48s cubic-bezier(.2, .8, .2, 1) forwards; }
+.win-wave.show polyline { animation: drawWave .36s cubic-bezier(.2, .8, .2, 1) forwards; }
 
 /* ---------- 心電圖監視器 ---------- */
 .monitor {
@@ -650,7 +650,14 @@ body::before {
     from { background-color: rgba(34, 197, 94, .04); }
     to { background-color: rgba(220, 38, 38, .12); }
 }
-@keyframes drawWave { to { stroke-dashoffset: 0; } }
+@keyframes drawWave {
+    from { stroke-dashoffset: var(--wave-length, 1000); }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes waveFlash {
+    0%, 62% { opacity: 1; }
+    100% { opacity: 0; }
+}
 @keyframes bump { 50% { transform: scale(1.22); } }
 @keyframes endingPop {
     0% { opacity: 0; transform: translateY(18px) scale(.92); }

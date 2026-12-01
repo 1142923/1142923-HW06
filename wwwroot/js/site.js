@@ -35,7 +35,7 @@
                 master.connect(ctx.destination);
 
                 sfxGain = ctx.createGain();
-                sfxGain.gain.value = 0.55;
+                sfxGain.gain.value = 0.85;
                 sfxGain.connect(master);
 
                 musicGain = ctx.createGain();
@@ -189,7 +189,7 @@
 
             const gain = c.createGain();
             gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.exponentialRampToValueAtTime(0.09, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.32, now + 0.05);
             gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
 
             osc.connect(filter);
@@ -197,6 +197,10 @@
             gain.connect(sfxGain);
             osc.start(now);
             osc.stop(now + 0.48);
+
+            // 這一段嘶聲讓「咻」更明顯
+            noise(0.34, 0.26);
+            tone(1180, 0.28, 'sawtooth', 0.14, 0.04);
         }
 
         function begin() {
@@ -283,10 +287,10 @@
             ctx.shadowBlur = 0;
 
             if (lightningActive) {
-                const progress = Math.min(1, (performance.now() - lightningStart) / 700);
-                const boltW = w * 0.75;
+                const progress = Math.min(1, (performance.now() - lightningStart) / 560);
+                const boltW = w * 0.95;
                 const offset = -boltW + progress * (w + boltW);
-                const alpha = progress > 0.78 ? Math.max(0, (1 - progress) / 0.22) : 1;
+                const alpha = progress > 0.7 ? Math.max(0, (1 - progress) / 0.3) : 1;
                 const points = [
                     [0, .52], [.10, .18], [.20, .72], [.30, .28],
                     [.42, .80], [.52, .22], [.64, .70], [.74, .30],
@@ -301,16 +305,16 @@
                     const y = py * h;
                     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                 });
-                ctx.strokeStyle = '#fff';
-                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#ff8ab0';
+                ctx.lineWidth = 12;
                 ctx.lineJoin = 'round';
                 ctx.lineCap = 'round';
-                ctx.shadowBlur = 16;
-                ctx.shadowColor = '#ff8ab0';
+                ctx.shadowBlur = 24;
+                ctx.shadowColor = '#ff6f9c';
                 ctx.stroke();
                 ctx.shadowBlur = 0;
-                ctx.strokeStyle = '#ffb3c9';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 4;
                 ctx.stroke();
                 ctx.restore();
             }
@@ -325,7 +329,7 @@
         function frame() {
             phase = (phase + 0.012) % 1;
             spike *= 0.9;
-            if (lightningActive && performance.now() - lightningStart > 700) lightningActive = false;
+            if (lightningActive && performance.now() - lightningStart > 560) lightningActive = false;
             const extra = sustained ? 0.26 + 0.12 * Math.sin(performance.now() / 70) : 0;
             let y = h * 0.64 - (baseWave(phase) + spike + extra) * h * 0.34;
             y = Math.max(3, Math.min(h - 3, y));
@@ -493,6 +497,7 @@
         winPolyline.setAttribute('points', buildWavePoints());
         // 波形以 non-scaling-stroke 在螢幕空間繪製，需留足 dash 長度才能從第一格畫到第三格
         const waveLength = Math.max(winPolyline.getTotalLength(), Math.ceil(length * 4));
+        winPolyline.style.setProperty('--wave-length', `${waveLength}`);
         winPolyline.style.strokeDasharray = `${waveLength}`;
         winPolyline.style.strokeDashoffset = `${waveLength}`;
         winWave.style.left = `${startX}px`;
@@ -502,7 +507,7 @@
         winWave.style.transform = `rotate(${angle}deg)`;
         void winWave.getBoundingClientRect();
         winWave.classList.add('show');
-        Ecg.setSustain(true);
+        Ecg.setSustain(false);
     }
 
     function applyData(data) {
