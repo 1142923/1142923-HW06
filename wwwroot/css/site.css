@@ -660,6 +660,152 @@ body::before {
     to { opacity: 1; transform: translateY(0); }
 }
 
+/* ---------- 樸素病歷風格：拿掉制式裝飾，只留紙本必要的線條 ---------- */
+body {
+    background: #eceef0;
+    color: #1f2937;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+.chart-shell {
+    border: 1px solid #d3d9df;
+    border-radius: 0;
+    box-shadow: none;
+}
+.chart-header,
+.chart-header.compact {
+    color: #1f2937;
+    background: #f2f4f6;
+    border-bottom: 1px solid #cbd5e1;
+}
+.case-id,
+.chart-kicker,
+.chart-footer,
+.chart-clock small,
+.status-text,
+.result-badge,
+.mode-tag,
+.mode-cta,
+.setup h2,
+.info-block h3,
+.ward-caption strong,
+.ward-caption span,
+.ward-story strong,
+.stat-table th,
+.stat-table td,
+.game-stats small,
+.monitor-title,
+.monitor-live,
+.monitor-note,
+.patient-line,
+.patient-strip,
+.ending-card::before,
+.ending-card strong,
+.boot-line,
+.boot-case,
+.boot-role,
+.chart-btn,
+.boot-btn {
+    letter-spacing: normal !important;
+}
+.case-id { font-size: 1rem; font-weight: 700; }
+.chart-kicker { color: #475569; font-size: .74rem; opacity: 1; }
+.barcode { display: none; }
+.chart-clock { color: #475569; }
+.chart-footer { background: #f7f8f9; color: #64748b; }
+
+.chart-heading { text-align: left; }
+.main-title {
+    color: #1f2937;
+    font-family: inherit;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: normal;
+    border-bottom: 1px solid #cbd5e1;
+}
+.lead b { color: #1f2937; }
+.patient-strip { justify-content: flex-start; background: #fff; border: 1px solid #d3d9df; }
+.patient-strip b { color: #334155; }
+
+.ward-banner { background: #fff; border: 1px solid #d3d9df; box-shadow: none; }
+.ward-caption strong { color: #334155; }
+.ward-caption span { color: #64748b; }
+.ward-story { background: #fff; border-left: 1px solid #cbd5e1; }
+.ward-story strong { color: #334155; font-weight: 700; }
+.ward-story p { color: #334155; }
+
+.mode-card { background: #fff; border: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; box-shadow: none; }
+.mode-card:hover, .mode-card:focus-visible { transform: none; box-shadow: none; border-color: #94a3b8; }
+.mode-tag { color: #475569; font-weight: 600; }
+.main-mode + .mode-card .mode-tag { color: #475569; }
+.mode-cta, .mode-cta.ghost { background: #eef1f3; color: #1f2937; font-weight: 600; }
+.info-block { background: #fff; border-top: 1px solid #cbd5e1; }
+.info-block b { color: #1f2937; }
+.stat-table td { color: #1f2937; }
+
+.chart-btn {
+    background: #fff;
+    color: #1f2937;
+    font-family: inherit;
+    border: 1px solid #94a3b8;
+    box-shadow: none;
+    font-weight: 600;
+}
+.chart-btn:hover,
+.chart-btn.alt:hover,
+.chart-btn.ghost:hover { background: #f1f5f9; color: #1f2937; border-color: #64748b; }
+.chart-btn.alt, .chart-btn.ghost { background: #fff; color: #1f2937; }
+.chart-btn:active { transform: none; }
+
+.status-bar { background: #fff; border: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; }
+.status-bar.success, .status-bar.failed, .status-bar.stable { border-left-color: #cbd5e1; }
+.status-dot { background: #64748b; box-shadow: none; }
+.status-text { font-weight: 600; }
+.result-badge,
+.status-bar.success .result-badge,
+.status-bar.failed .result-badge,
+.status-bar.stable .result-badge {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+
+.film-panel { background: #fff; border: 1px solid #d3d9df; }
+.film-frame { background: #f8fafc; border-width: 6px; outline-color: #cbd5e1; box-shadow: none; }
+.film-meta, .film-foot { color: #64748b; letter-spacing: normal; }
+.cell { border-color: #cbd5e1; background: #fff; }
+.cell:hover:not(.x):not(.o) { transform: none; box-shadow: none; border-color: #94a3b8; }
+.cell.x::before, .cell.x::after { box-shadow: none; }
+.cell.o::before, .cell.o::after { box-shadow: none; }
+.cell.winning { animation: none; background: #fff; }
+
+.monitor { background: #fff; color: #1f2937; border: 1px solid #cbd5e1; box-shadow: none; }
+.monitor-head { border-bottom-color: #e2e8f0; }
+.monitor-title, .monitor-live { color: #64748b; }
+.vitals strong { color: #1f2937; }
+.vitals small, .vitals em { color: #64748b; letter-spacing: normal; }
+.monitor-note { color: #64748b; }
+
+.patient-anim { background: #fff; border: 1px solid #d3d9df; box-shadow: none; }
+.game-stats span { color: #1f2937; }
+.game-stats small { color: #64748b; }
+
+.ending-card { background: #fff; border: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; box-shadow: none; }
+.ending-card.failed, .ending-card.stable { border-left-color: #cbd5e1; }
+.ending-card::before { content: "病歷結語"; color: #64748b; font-weight: 400; }
+.ending-card strong,
+.ending-card.failed strong,
+.ending-card.stable strong { color: #1f2937; }
+.ending-card p { color: #334155; }
+
+.boot-overlay { background: rgba(247, 248, 250, .97); backdrop-filter: none; }
+.boot-card { border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, .12); }
+.boot-ward { border: 1px solid #cbd5e1; background: #fff; box-shadow: none; }
+.boot-line { color: #475569; }
+.boot-case { color: #1f2937; font-weight: 700; }
+.boot-role { color: #475569; }
+.boot-btn { background: #fff; color: #1f2937; font-family: inherit; border: 1px solid #94a3b8; box-shadow: none; font-weight: 600; }
+.boot-btn:hover { background: #f1f5f9; color: #1f2937; border-color: #64748b; }
+
 /* ---------- 響應式 ---------- */
 @media (max-width: 860px) {
     .game-main { grid-template-columns: 1fr; }
