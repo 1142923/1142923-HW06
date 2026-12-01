@@ -1,4 +1,4 @@
-# 1142923 HW06 — Surgical Record 井字棋
+# 1142923-HW06 — Surgical Record 井字棋
 
 以 **ASP.NET Core Web App (Razor Pages) / C#** 製作的井字棋網頁遊戲，風格為 **Surgical Record（手術病歷）**：病號為**蘇阿琳**（身份證字號 `1142923`），診斷為 **A 型流感（A 流）**；棋盤是 X 光片／病歷表，玩家是**主治醫師**，對手是**病毒**。
 
@@ -6,7 +6,7 @@
 
 | 需求 | 實作方式 |
 | --- | --- |
-| 標題加入學號 + HW06 | 標題與頁面標題皆含 `1142923 HW06`，首頁標題為 `1142923 HW06 - Surgical Record` |
+| 標題加入學號 + HW06 | 標題與頁面標題皆含 `1142923-HW06`，首頁標題為 `1142923-HW06 - Surgical Record` |
 | 電腦後手且完美防守 | 首頁「繳交模式」為玩家先手 ✕、病毒後手 ○；C# 後端使用 **Minimax** 完美防守。已用程式枚舉 951 條玩家進攻路線驗證：玩家勝 0、病毒勝 386、平手 183 |
 | Web 版並放置 GitHub | Razor Pages 專案，可部署至 GitHub / Azure / 任何 ASP.NET Core 主機 |
 | 下棋動態與變化（加分） | CSS 圈圈叉叉、十字定位線、心電圖即時跑動、落子尖峰、勝線波形拉高、開場像素病房動畫、復古街機 BGM |
@@ -75,7 +75,7 @@ dotnet run
 
 ## 繳交建議格式
 
-1. 作業標題：`1142923 HW06 - Surgical Record 井字棋`
-2. GitHub Repository 網址：`https://github.com/1142923/HW06-TicTacToe`
+1. 作業標題：`1142923-HW06 - Surgical Record 井字棋`
+2. GitHub Repository 網址：`https://github.com/1142923/1142923-HW06`
 3. 執行畫面截圖：首頁病歷、開場像素動畫、A 流住院小故事、X 光片棋盤、心電圖尖峰、勝利波形
 4. 簡短說明：電腦後手、Minimax 完美防守、Surgical Record 主題、音效／BGM 與雙人加值功能
