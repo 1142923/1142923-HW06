@@ -499,6 +499,8 @@ body::before {
 .patient-eye { transform-box: fill-box; transform-origin: center; animation: patientBlink 3.2s steps(1) infinite; }
 .patient-hand { transform-box: fill-box; transform-origin: bottom center; animation: patientWave 1.1s steps(4) infinite alternate; }
 .patient-book { transform-box: fill-box; transform-origin: center; animation: bookBob 1.8s steps(2) infinite alternate; }
+.patient-blush { transform-box: fill-box; transform-origin: center; animation: blushPulse 1.6s steps(2) infinite alternate; }
+.speech-bubble { transform-box: fill-box; transform-origin: center; animation: bubbleFloat 2.4s steps(4) infinite alternate; }
 
 .game-stats { display: flex; justify-content: center; gap: 32px; margin: 18px 0; }
 .game-stats > div { display: flex; flex-direction: column; align-items: center; }
@@ -620,6 +622,14 @@ body::before {
     from { transform: translateY(0); }
     to { transform: translateY(-2px); }
 }
+@keyframes blushPulse {
+    from { transform: scale(1); opacity: .8; }
+    to { transform: scale(1.12); opacity: 1; }
+}
+@keyframes bubbleFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(-3px); }
+}
 @keyframes crossA {
     from { transform: translate(-50%, -50%) rotate(45deg) scale(.1); opacity: 0; }
     to { transform: translate(-50%, -50%) rotate(45deg) scale(1); opacity: 1; }
@@ -664,7 +674,7 @@ body::before {
 body {
     background: #eceef0;
     color: #1f2937;
-    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-family: "ZCOOL KuaiLe", "Comic Sans MS", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
 }
 .chart-shell {
     border: 1px solid #d3d9df;
