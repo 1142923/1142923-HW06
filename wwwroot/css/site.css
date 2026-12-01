@@ -51,8 +51,8 @@ body::before {
     margin: 0 auto;
     background: #fff;
     border: 1px solid var(--line);
-    border-radius: 6px;
-    box-shadow: 0 18px 46px rgba(15, 23, 42, .14);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
     overflow: hidden;
 }
 
@@ -124,7 +124,7 @@ body::before {
     display: inline-block;
     margin: 0;
     padding-bottom: 4px;
-    border-bottom: 4px solid var(--red);
+    border-bottom: 2px solid var(--red);
     color: var(--blue);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
     font-size: clamp(2rem, 5vw, 3rem);
@@ -158,9 +158,9 @@ body::before {
     gap: 12px 18px;
     margin: 16px 0 22px;
     padding: 10px 14px;
-    border: 2px solid var(--blue);
-    background: #f0fbff;
-    box-shadow: 4px 4px 0 rgba(11, 114, 133, .16);
+    border: 1px solid var(--line);
+    background: #f4fafc;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
 }
 .ward-banner > .pixel-ward { grid-area: ward; width: 100%; max-width: 280px; height: auto; }
 .ward-banner > .ward-caption { grid-area: caption; }
@@ -181,7 +181,7 @@ body::before {
     min-width: 200px;
     padding: 8px 10px;
     background: #fff;
-    border-left: 4px solid var(--red);
+    border-left: 2px solid var(--red);
 }
 .ward-story strong { display: block; color: var(--red); font-size: .82rem; letter-spacing: .08em; }
 .ward-story p { margin: 6px 0 0; color: #475569; font-size: .96rem; line-height: 1.9; }
@@ -211,14 +211,14 @@ body::before {
     color: var(--ink);
     text-decoration: none;
     background: #fff;
-    border: 2px solid var(--line);
-    border-left: 6px solid var(--blue);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--blue);
     transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
 }
 .mode-card:hover, .mode-card:focus-visible {
     transform: translateY(-3px);
     border-color: var(--green);
-    box-shadow: 0 12px 26px rgba(11, 114, 133, .18);
+    box-shadow: 0 2px 6px rgba(11, 114, 133, .12);
     outline: none;
 }
 .main-mode { border-left-color: var(--red); }
@@ -247,7 +247,7 @@ body::before {
 .locked-note { margin: 12px 0 0; color: var(--red); font-size: .74rem; }
 
 .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
-.info-block { padding: 14px 16px; background: var(--paper); border-top: 3px solid var(--blue); }
+.info-block { padding: 14px 16px; background: var(--paper); border-top: 1px solid var(--blue); }
 .info-block:nth-child(2) { border-top-color: var(--green); }
 .info-block ol { margin: 0; padding-left: 18px; color: #475569; font-size: .8rem; line-height: 1.95; }
 .info-block b { color: var(--blue); }
@@ -265,17 +265,17 @@ body::before {
     padding: 8px 14px;
     color: #fff;
     background: var(--blue);
-    border: 2px solid var(--blue);
+    border: 1px solid var(--blue);
     font-family: var(--mono);
     font-size: .78rem;
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    box-shadow: 3px 3px 0 rgba(15, 23, 42, .22);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
     transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
 }
 .chart-btn:hover { background: var(--green); border-color: var(--green); }
-.chart-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.chart-btn:active { transform: translateY(1px); box-shadow: none; }
 .chart-btn.alt { background: #fff; color: var(--blue); }
 .chart-btn.alt:hover { background: rgba(11, 114, 133, .1); color: var(--blue); border-color: var(--blue); }
 .chart-btn.ghost { background: #fff; color: var(--blue); }
@@ -291,7 +291,7 @@ body::before {
     padding: 10px 14px;
     background: #fff;
     border: 1px solid var(--line);
-    border-left: 6px solid var(--blue);
+    border-left: 2px solid var(--blue);
 }
 .status-dot {
     width: 10px;
@@ -299,7 +299,7 @@ body::before {
     flex: none;
     border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 0 4px rgba(34, 197, 94, .16);
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, .12);
 }
 .status-text { flex: 1; font-size: .86rem; font-weight: 700; }
 .result-badge {
@@ -325,7 +325,7 @@ body::before {
     background: radial-gradient(circle at 45% 35%, #fff 0%, #e0f2fe 68%, #bfdbfe 100%);
     border: 10px solid #fff;
     outline: 1px solid var(--line);
-    box-shadow: 0 8px 26px rgba(15, 23, 42, .14), inset 0 0 32px rgba(11, 114, 133, .12);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .08), inset 0 0 18px rgba(11, 114, 133, .06);
 }
 .film-frame::before {
     content: "";
@@ -380,7 +380,7 @@ body::before {
 .cell:hover:not(.x):not(.o) {
     transform: scale(1.025);
     border-color: var(--green);
-    box-shadow: inset 0 0 18px rgba(34, 197, 94, .16), 0 0 10px rgba(34, 197, 94, .22);
+    box-shadow: inset 0 0 12px rgba(34, 197, 94, .1);
 }
 .cell:focus-visible { outline: 2px solid var(--red); outline-offset: -3px; }
 .cell.x, .cell.o { cursor: default; }
@@ -397,7 +397,7 @@ body::before {
     height: 6px;
     border-radius: 4px;
     background: linear-gradient(90deg, #dc2626, #991b1b);
-    box-shadow: 0 0 8px rgba(220, 38, 38, .4);
+    box-shadow: 0 1px 2px rgba(220, 38, 38, .18);
 }
 .cell.x::before { transform: translate(-50%, -50%) rotate(45deg); }
 .cell.x::after { transform: translate(-50%, -50%) rotate(-45deg); }
@@ -410,9 +410,9 @@ body::before {
     position: absolute;
     inset: 17%;
     z-index: 2;
-    border: 4px solid var(--blue);
+    border: 2px solid var(--blue);
     border-radius: 50%;
-    box-shadow: 0 0 0 2px rgba(11, 114, 133, .12), inset 0 0 12px rgba(11, 114, 133, .14);
+    box-shadow: 0 0 0 1px rgba(11, 114, 133, .08), inset 0 0 6px rgba(11, 114, 133, .06);
 }
 .cell.o::after {
     content: "";
@@ -423,7 +423,7 @@ body::before {
     width: 26%;
     height: 26%;
     transform: translate(-50%, -50%);
-    border: 2px solid rgba(220, 38, 38, .38);
+    border: 1px solid rgba(220, 38, 38, .35);
     border-radius: 50%;
     background:
         linear-gradient(var(--red), var(--red)) center / 100% 2px no-repeat,
@@ -451,7 +451,7 @@ body::before {
     stroke-linecap: round;
     stroke-linejoin: round;
     vector-effect: non-scaling-stroke;
-    filter: drop-shadow(0 0 5px var(--green));
+
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
 }
@@ -462,9 +462,9 @@ body::before {
     padding: 14px;
     color: #d1fae5;
     background: #06131a;
-    border: 2px solid var(--blue);
-    border-radius: 4px;
-    box-shadow: inset 0 0 30px rgba(34, 197, 94, .12);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-shadow: inset 0 0 18px rgba(34, 197, 94, .06);
 }
 .monitor-head { display: flex; justify-content: space-between; gap: 10px; font-size: .7rem; letter-spacing: .12em; }
 .monitor-title { color: #a5f3fc; font-weight: 700; }
@@ -487,8 +487,8 @@ body::before {
 .patient-anim {
     padding: 8px;
     background: #f0fbff;
-    border: 2px solid var(--blue);
-    box-shadow: 4px 4px 0 rgba(11, 114, 133, .16);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
 }
 .pixel-patient {
     display: block;
@@ -515,9 +515,9 @@ body::before {
     margin: 14px 0 4px;
     padding: 14px 18px 14px 22px;
     background: #fff;
-    border: 2px solid var(--green);
-    border-left: 6px solid var(--green);
-    box-shadow: 4px 4px 0 rgba(34, 197, 94, .18);
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--green);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
 }
 .ending-card::before {
     content: "CHAPTER 2 / 第二章 · 結尾病歷";
@@ -531,8 +531,8 @@ body::before {
 .ending-card.show::before { animation: endingTagIn .3s .08s ease-out both; }
 .ending-card.show strong { animation: endingTitleIn .36s .12s ease-out both; }
 .ending-card.show p { animation: endingTextIn .44s .22s ease-out both; }
-.ending-card.failed { border-color: var(--red); border-left-color: var(--red); box-shadow: 4px 4px 0 rgba(220, 38, 38, .18); }
-.ending-card.stable { border-color: #ca8a04; border-left-color: #ca8a04; box-shadow: 4px 4px 0 rgba(202, 138, 4, .18); }
+.ending-card.failed { border-left-color: var(--red); }
+.ending-card.stable { border-left-color: #ca8a04; }
 .ending-card strong { display: block; color: var(--green); font-size: .92rem; letter-spacing: .08em; }
 .ending-card.failed strong { color: var(--red); }
 .ending-card.stable strong { color: #a16207; }
@@ -558,14 +558,14 @@ body::before {
     padding: 22px;
     text-align: center;
     background: #fff;
-    border: 3px solid var(--blue);
-    box-shadow: 8px 8px 0 var(--green);
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .24);
 }
 .boot-ward {
     margin: 0 auto 12px;
-    border: 2px solid var(--blue);
-    background: #f0fbff;
-    box-shadow: 4px 4px 0 rgba(11, 114, 133, .18);
+    border: 1px solid var(--line);
+    background: #f4fafc;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
 }
 .boot-ward .pixel-ward { width: 100%; max-width: 360px; height: auto; }
 .boot-pixel-bar {
@@ -584,12 +584,12 @@ body::before {
     padding: 10px 16px;
     color: #fff;
     background: var(--red);
-    border: 2px solid var(--red);
+    border: 1px solid var(--red);
     font-family: var(--mono);
     font-size: .82rem;
     font-weight: 800;
     cursor: pointer;
-    box-shadow: 4px 4px 0 var(--blue);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
 }
 .boot-btn:hover { background: var(--green); border-color: var(--green); }
 .boot-card small { display: block; margin-top: 12px; color: var(--muted); font-size: .66rem; }
