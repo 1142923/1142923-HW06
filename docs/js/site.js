@@ -752,6 +752,7 @@
             } else if (state.mode === Single) {
                 const oppIdx = bestMove(board);
                 board[oppIdx] = Circle;
+                newState.board = board.join('');
                 newState.lastOpponentMove = oppIdx;
                 const r2 = evaluate(board);
                 newState.winningLine = r2.line;
