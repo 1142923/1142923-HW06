@@ -89,7 +89,6 @@
 
         const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
-        // 32 步復古街機旋律 + 低音 + 節奏，約 3.5 秒循環
         const melody = [
             76, 0, 83, 0, 79, 0, 83, 0,
             76, 0, 81, 0, 83, 0, 81, 0,
@@ -168,7 +167,6 @@
         function draw() { tone(392, 0.14, 'square', 0.05); tone(392, 0.14, 'square', 0.05, 0.22); }
         function boot() { [60, 64, 67, 72].forEach((n, i) => tone(midi(n), 0.09, 'square', 0.05, i * 0.06)); }
 
-        // 連線時的「咻」：頻率與濾鏡一起掃過去
         function whoosh() {
             if (!sfxOn) return;
             const c = ensure();
@@ -198,7 +196,6 @@
             osc.start(now);
             osc.stop(now + 0.48);
 
-            // 這一段嘶聲讓「咻」更明顯
             noise(0.34, 0.26);
             tone(1180, 0.28, 'sawtooth', 0.14, 0.04);
         }
@@ -350,7 +347,7 @@
         };
     })();
 
-    /* ---------------- 開場手術（像素動畫 + 啟動配樂） ---------------- */
+    /* ---------------- 開場手術 ---------------- */
     const startButton = document.getElementById('startOpBtn');
     startButton?.addEventListener('click', () => {
         Sound.begin();
@@ -366,43 +363,192 @@
         setTimeout(() => overlay.remove(), 400);
     });
 
-    /* ---------------- 遊戲邏輯 ---------------- */
+    /* ---------------- 首頁戰績 ---------------- */
+    const STATS_KEY = 'ttt_stats_v2';
+    const STATE_KEY = 'ttt_state_v2';
+
+    function loadStats() {
+        try {
+            const raw = localStorage.getItem(STATS_KEY);
+            if (!raw) return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 };
+            return JSON.parse(raw);
+        } catch { return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 }; }
+    }
+    function saveStats(stats) {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch { /* 忽略 */ }
+    }
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STATE_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+    }
+    function saveState(state) {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch { /* 忽略 */ }
+    }
+
+    function renderHomeStats() {
+        const s = loadStats();
+        const map = {
+            statSinglePlayer: s.singlePlayerWins,
+            statSingleComp: s.singleComputerWins,
+            statSingleDraw: s.singleDraws,
+            statTwoP1: s.twoPlayer1Wins,
+            statTwoP2: s.twoPlayer2Wins,
+            statTwoDraw: s.twoDraws
+        };
+        Object.entries(map).forEach(([id, value]) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value;
+        });
+    }
+    renderHomeStats();
+
+    /* ---------------- 遊戲規則（原 GameService.cs） ---------------- */
     const boardEl = document.getElementById('board');
     if (!boardEl) return;
 
-    const init = window.TTT_INITIAL || {};
-    const state = {
-        board: String(init.board || '         ').padEnd(9, ' ').slice(0, 9),
-        status: init.status || '',
-        gameOver: !!init.gameOver,
-        winner: init.winner || '',
-        winningLine: init.winningLine || [],
-        mode: init.mode || 'single',
-        turn: init.turn || 'X',
-        lastMove: init.lastMove ?? -1,
-        lastOpponentMove: init.lastOpponentMove ?? -1,
-        result: init.result || '',
-        endingTitle: init.endingTitle || '',
-        endingStory: init.endingStory || '',
-        stats: {
-            singlePlayerWins: init.singlePlayerWins || 0,
-            singleComputerWins: init.singleComputerWins || 0,
-            singleDraws: init.singleDraws || 0,
-            twoPlayer1Wins: init.twoPlayer1Wins || 0,
-            twoPlayer2Wins: init.twoPlayer2Wins || 0,
-            twoDraws: init.twoDraws || 0
-        }
-    };
+    const Empty = ' ', Cross = 'X', Circle = 'O';
+    const Single = 'single', Two = 'two';
+    const WinLines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+    ];
 
+    function getWinner(board) {
+        for (const line of WinLines) {
+            const a = board[line[0]];
+            if (a !== Empty && a === board[line[1]] && a === board[line[2]]) return a;
+        }
+        return Empty;
+    }
+    function findWinningLine(board) {
+        for (const line of WinLines) {
+            const a = board[line[0]];
+            if (a !== Empty && a === board[line[1]] && a === board[line[2]]) return [...line];
+        }
+        return [];
+    }
+    function isFull(board) { return board.every(c => c !== Empty); }
+    function evaluate(board) {
+        const winner = getWinner(board);
+        if (winner !== Empty) return { winner, line: findWinningLine(board) };
+        if (isFull(board)) return { winner: 'draw', line: [] };
+        return { winner: '', line: [] };
+    }
+    function bestMove(board) {
+        let bestScore = -Infinity, bestIdx = -1;
+        for (let i = 0; i < 9; i++) {
+            if (board[i] !== Empty) continue;
+            board[i] = Circle;
+            const score = minimax(board, 0, false);
+            board[i] = Empty;
+            if (score > bestScore) { bestScore = score; bestIdx = i; }
+        }
+        return bestIdx;
+    }
+    function minimax(board, depth, maximizing) {
+        const winner = getWinner(board);
+        if (winner === Circle) return 10 - depth;
+        if (winner === Cross) return depth - 10;
+        if (isFull(board)) return 0;
+        if (maximizing) {
+            let best = -Infinity;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] !== Empty) continue;
+                board[i] = Circle;
+                best = Math.max(best, minimax(board, depth + 1, false));
+                board[i] = Empty;
+            }
+            return best;
+        }
+        let best = Infinity;
+        for (let i = 0; i < 9; i++) {
+            if (board[i] !== Empty) continue;
+            board[i] = Cross;
+            best = Math.min(best, minimax(board, depth + 1, true));
+            board[i] = Empty;
+        }
+        return best;
+    }
+
+    /* ---------------- 結果與結尾文字（原 Game.cshtml.cs） ---------------- */
+    function resultLabel(state) {
+        if (!state.gameOver) return '';
+        if (state.winner === 'draw') return 'STABLE CONDITION';
+        if (state.mode === Two) return 'OPERATION SUCCESSFUL';
+        return state.winner === Cross ? 'OPERATION SUCCESSFUL' : 'OPERATION FAILED';
+    }
+    function endingLabel(state) {
+        if (!state.gameOver) return '';
+        if (state.winner === 'draw') return '蘇阿琳 · 術後小結：穩定觀察';
+        if (state.mode === Two) return '蘇阿琳 · 會診小結：手術成功';
+        return state.winner === Cross ? '蘇阿琳 · 術後小結：手術成功' : '蘇阿琳 · 術後小結：病情變化';
+    }
+    function endingStoryText(state) {
+        if (!state.gameOver) return '';
+        if (state.winner === 'draw') {
+            return '九格全部標記，刀口與病毒僵持到最後。蘇阿琳的體溫維持在 37.5 度，心電圖穩定地跑著。主治醫師在病歷角落圈起一行字：「觀察中，暫不追加處置。」因為病情穩定，她忘記下禮拜出院隔天要考小考。明天再量一次體溫，若病毒沒有反撲，就能轉為普通病房追蹤。';
+        }
+        if (state.mode === Two) {
+            const w = state.winner === Cross ? '玩家 1' : '玩家 2';
+            return w + '的標記連成三格，會診順利收尾。兩位醫師互相點頭，蘇阿琳的病毒快篩轉為陰性。她不只繼續住院，還得在病床上讀資料結構跟計算機網路。點滴還沒拔，她已先把課本翻到樹狀結構那一章。';
+        }
+        if (state.winner === Cross) {
+            return '刀口精準連線，病毒完全切除。蘇阿琳的體溫在傍晚降回 36.8 度，喉嚨也不痛了，病毒終於被壓住。主治醫師在病歷簽名：「病毒已清除，但仍要留院觀察。」她不只繼續住院，還得讀資料結構跟計算機網路，替下學期做準備。病歷上蓋下紅章，手術圓滿結束。';
+        }
+        return '病毒擴散速度超出預期，搶先佔滿棋盤。主治醫師接過器械完成縫合，蘇阿琳仍在發燒，心電圖的嗶聲急了起來。病歷上寫下「修訂醫囑」與「隔離觀察」，明早再開一次會診。她不只繼續住院，還得在隔離病房裡讀資料結構跟計算機網路。';
+    }
+    function endGame(state, winner, line, stats) {
+        state.gameOver = true;
+        state.winner = winner;
+        state.winningLine = line;
+        state.turn = ' ';
+        if (state.mode === Single) {
+            if (winner === Cross) { state.status = 'OPERATION SUCCESSFUL — 主治醫師完成手術。'; stats.singlePlayerWins++; }
+            else if (winner === Circle) { state.status = 'OPERATION FAILED — 病毒擴散。'; stats.singleComputerWins++; }
+            else { state.status = 'STABLE CONDITION — 平手，病況穩定。'; stats.singleDraws++; }
+        } else {
+            if (winner === Cross) { state.status = 'OPERATION SUCCESSFUL — 玩家 1 獲勝。'; stats.twoPlayer1Wins++; }
+            else if (winner === Circle) { state.status = 'OPERATION SUCCESSFUL — 玩家 2 獲勝。'; stats.twoPlayer2Wins++; }
+            else { state.status = 'STABLE CONDITION — 平手。'; stats.twoDraws++; }
+        }
+    }
+
+    /* ---------------- 初始化狀態 ---------------- */
+    function newState(mode) {
+        return {
+            board: '         ',
+            mode: mode === Two ? Two : Single,
+            turn: Cross,
+            gameOver: false,
+            winner: '',
+            winningLine: [],
+            lastMove: -1,
+            lastOpponentMove: -1,
+            status: mode === Two
+                ? '玩家 1（✕）先手，請選擇一格。'
+                : '主治醫師先手（✕）。病毒（○）待命。'
+        };
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialMode = urlParams.get('mode') === Two ? Two : Single;
+    let state = loadState();
+    if (!state || !Array.isArray(state.winningLine) || typeof state.board !== 'string' || state.board.length !== 9) {
+        state = newState(initialMode);
+    }
+    let stats = loadStats();
     let busy = false;
 
+    /* ---------------- DOM ---------------- */
     const cells = Array.from(document.querySelectorAll('.cell'));
     const statusBar = document.getElementById('statusBar');
     const statusText = document.getElementById('statusText');
     const resultBadge = document.getElementById('resultBadge');
     const winWave = document.getElementById('winWave');
     const winPolyline = document.getElementById('winPolyline');
-    const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
     const modeLabel = document.getElementById('modeLabel');
     const statEls = {
         a: document.getElementById('statA'),
@@ -412,22 +558,21 @@
         bLabel: document.getElementById('statBLabel')
     };
 
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-    const isTwo = () => state.mode === 'two';
-    const nameOf = (mark) => {
-        if (mark === 'X') return isTwo() ? '玩家 1（✕）' : '主治醫師（✕）';
-        return isTwo() ? '玩家 2（○）' : '病毒（○）';
-    };
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    const isTwo = () => state.mode === Two;
+    const nameOf = (mark) => mark === Cross
+        ? (isTwo() ? '玩家 1（✕）' : '主治醫師（✕）')
+        : (isTwo() ? '玩家 2（○）' : '病毒（○）');
 
+    /* ---------------- 繪製 ---------------- */
     function renderBoard(previousBoard) {
         cells.forEach((cell, index) => {
             const mark = state.board[index];
             const changed = previousBoard && previousBoard[index] !== mark;
             const coord = cell.querySelector('.coord')?.textContent || String(index + 1);
-
             cell.classList.remove('x', 'o', 'placed', 'winning');
-            if (mark === 'X') cell.classList.add('x');
-            if (mark === 'O') cell.classList.add('o');
+            if (mark === Cross) cell.classList.add('x');
+            if (mark === Circle) cell.classList.add('o');
             if (changed && mark !== ' ') {
                 void cell.offsetWidth;
                 cell.classList.add('placed');
@@ -435,7 +580,7 @@
             }
             cell.setAttribute('aria-label', `第 ${coord} 格，${mark === ' ' ? '空白' : nameOf(mark)}`);
         });
-        state.winningLine.forEach((i) => cells[i]?.classList.add('winning'));
+        state.winningLine.forEach(i => cells[i]?.classList.add('winning'));
     }
 
     function renderStatus(message, result) {
@@ -448,11 +593,9 @@
     }
 
     function renderStats(animate) {
-        const s = state.stats;
         const values = isTwo()
-            ? { a: s.twoPlayer1Wins, b: s.twoPlayer2Wins, d: s.twoDraws }
-            : { a: s.singlePlayerWins, b: s.singleComputerWins, d: s.singleDraws };
-
+            ? { a: stats.twoPlayer1Wins, b: stats.twoPlayer2Wins, d: stats.twoDraws }
+            : { a: stats.singlePlayerWins, b: stats.singleComputerWins, d: stats.singleDraws };
         statEls.aLabel.textContent = isTwo() ? '玩家 1' : '主治醫師';
         statEls.bLabel.textContent = isTwo() ? '玩家 2' : '病毒';
         [['a', values.a], ['b', values.b], ['d', values.d]].forEach(([key, value]) => {
@@ -489,7 +632,6 @@
     function drawWinLine(line) {
         clearWinLine();
         if (!line || line.length !== 3) return;
-
         const boardRect = boardEl.getBoundingClientRect();
         const from = cells[line[0]].getBoundingClientRect();
         const to = cells[line[2]].getBoundingClientRect();
@@ -499,9 +641,7 @@
         const endY = to.top + to.height / 2 - boardRect.top;
         const length = Math.hypot(endX - startX, endY - startY);
         const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
-
         winPolyline.setAttribute('points', buildWavePoints());
-        // 波形以 non-scaling-stroke 在螢幕空間繪製，需留足 dash 長度才能從第一格畫到第三格
         const waveLength = Math.max(winPolyline.getTotalLength(), Math.ceil(length * 4));
         winPolyline.style.setProperty('--wave-length', `${waveLength}`);
         winPolyline.style.strokeDasharray = `${waveLength}`;
@@ -516,32 +656,10 @@
         Ecg.setSustain(false);
     }
 
-    function applyData(data) {
-        state.board = data.board;
-        state.status = data.status;
-        state.gameOver = data.gameOver;
-        state.winner = data.winner || '';
-        state.winningLine = data.winningLine || [];
-        state.turn = data.turn || '';
-        state.lastMove = data.lastMove;
-        state.lastOpponentMove = data.lastOpponentMove;
-        state.result = data.result || '';
-        state.endingTitle = data.endingTitle || '';
-        state.endingStory = data.endingStory || '';
-        state.stats = {
-            singlePlayerWins: data.singlePlayerWins,
-            singleComputerWins: data.singleComputerWins,
-            singleDraws: data.singleDraws,
-            twoPlayer1Wins: data.twoPlayer1Wins,
-            twoPlayer2Wins: data.twoPlayer2Wins,
-            twoDraws: data.twoDraws
-        };
-    }
-
     function playOutcome(winner) {
         if (!winner) return;
         if (winner === 'draw') Sound.draw();
-        else if (isTwo() || winner === 'X') Sound.win();
+        else if (isTwo() || winner === Cross) Sound.win();
         else Sound.lose();
     }
 
@@ -549,30 +667,36 @@
         const panel = document.getElementById('endingCard');
         if (!panel) return;
         panel.classList.remove('show', 'failed', 'stable');
-        if (!state.gameOver || !state.endingTitle || !state.endingStory) {
+        const title = state.winner === 'draw'
+            ? '蘇阿琳 · 術後小結：穩定觀察'
+            : (isTwo()
+                ? '蘇阿琳 · 會診小結：手術成功'
+                : (state.winner === Cross
+                    ? '蘇阿琳 · 術後小結：手術成功'
+                    : '蘇阿琳 · 術後小結：病情變化'));
+        const story = endingStoryText(state);
+        if (!state.gameOver || !title || !story) {
             panel.hidden = true;
             return;
         }
-
-        const title = document.getElementById('endingTitle');
-        const body = document.getElementById('endingText');
-        if (title) title.textContent = state.endingTitle;
-        if (body) body.textContent = state.endingStory;
-
+        document.getElementById('endingTitle').textContent = title;
+        document.getElementById('endingText').textContent = story;
         if (state.winner === 'draw') panel.classList.add('stable');
-        else if (state.winner === 'O' && !isTwo()) panel.classList.add('failed');
-
+        else if (state.winner === Circle && !isTwo()) panel.classList.add('failed');
         panel.hidden = false;
         void panel.offsetWidth;
         panel.classList.add('show');
     }
 
-    async function commit(data) {
+    function commit(newState, newStats) {
         const previousBoard = state.board;
-        applyData(data);
+        state = { ...state, ...newState };
+        stats = { ...stats, ...newStats };
+        saveState(state);
+        saveStats(stats);
         statusBar.classList.remove('thinking');
         renderBoard(previousBoard);
-        renderStatus(state.status, state.result);
+        renderStatus(state.status, resultLabel(state));
         renderStats(true);
         if (state.gameOver) setTimeout(renderEnding, 450);
         else renderEnding();
@@ -586,8 +710,7 @@
                 Ecg.lightning();
             }, 130);
         }
-
-        if (data.lastOpponentMove >= 0) {
+        if (state.lastOpponentMove >= 0) {
             Sound.opponent();
             Ecg.pulse(0.7);
             setTimeout(() => playOutcome(state.winner), 260);
@@ -595,19 +718,6 @@
             playOutcome(state.winner);
             Ecg.pulse(state.winner ? 1.5 : 0.4);
         }
-    }
-
-    async function post(handler, body) {
-        const headers = {};
-        if (tokenInput) headers['RequestVerificationToken'] = tokenInput.value;
-        if (body !== undefined) headers['Content-Type'] = 'application/json';
-        const response = await fetch(`?handler=${handler}`, {
-            method: 'POST',
-            headers,
-            body: body !== undefined ? JSON.stringify(body) : undefined
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
     }
 
     async function makeMove(index) {
@@ -621,10 +731,47 @@
 
         try {
             await delay(260);
-            await commit(await post('Move', { cell: index }));
+            const board = state.board.split('');
+            const mark = state.turn;
+            board[index] = mark;
+            const { winner, line } = evaluate(board);
+
+            const newState = {
+                board: board.join(''),
+                lastMove: index,
+                lastOpponentMove: -1,
+                winningLine: line,
+                gameOver: winner !== '',
+                winner: winner || '',
+                turn: mark
+            };
+            const newStats = { ...stats };
+
+            if (winner !== '') {
+                endGame(newState, winner, line, newStats);
+            } else if (state.mode === Single) {
+                const oppIdx = bestMove(board);
+                board[oppIdx] = Circle;
+                newState.lastOpponentMove = oppIdx;
+                const r2 = evaluate(board);
+                newState.winningLine = r2.line;
+                newState.gameOver = r2.winner !== '';
+                newState.winner = r2.winner || '';
+                if (r2.winner !== '') {
+                    endGame(newState, r2.winner, r2.line, newStats);
+                } else {
+                    newState.turn = Cross;
+                    newState.status = '輪到主治醫師（✕），請選擇下一格。';
+                }
+            } else {
+                newState.turn = mark === Cross ? Circle : Cross;
+                newState.status = newState.turn === Cross ? '輪到玩家 1（✕）。' : '輪到玩家 2（○）。';
+            }
+
+            commit(newState, newStats);
         } catch (error) {
             statusBar.classList.remove('thinking');
-            statusText.textContent = '訊號遺失，請重新整理病歷。';
+            statusText.textContent = '錯誤，請重新整理頁面。';
             console.error(error);
         } finally {
             busy = false;
@@ -639,13 +786,11 @@
         Sound.click();
         Ecg.pulse(0.4);
         try {
-            await commit(await post('NewGame'));
+            commit(newState(state.mode), { ...stats });
         } catch (error) {
-            statusText.textContent = '訊號遺失，請重新整理病歷。';
+            statusText.textContent = '錯誤，請重新整理頁面。';
             console.error(error);
-        } finally {
-            busy = false;
-        }
+        } finally { busy = false; }
     }
 
     async function resetStats() {
@@ -653,25 +798,24 @@
         busy = true;
         Sound.click();
         try {
-            await commit(await post('ResetStats'));
+            const st = { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 };
+            commit(state, st);
         } catch (error) {
-            statusText.textContent = '訊號遺失，請重新整理病歷。';
+            statusText.textContent = '錯誤，請重新整理頁面。';
             console.error(error);
-        } finally {
-            busy = false;
-        }
+        } finally { busy = false; }
     }
 
-    cells.forEach((cell) => cell.addEventListener('click', () => makeMove(Number(cell.dataset.cell))));
+    /* ---------------- 事件綁定 ---------------- */
+    cells.forEach(cell => cell.addEventListener('click', () => makeMove(Number(cell.dataset.cell))));
     document.getElementById('newGameBtn')?.addEventListener('click', newGame);
     document.getElementById('resetStatsBtn')?.addEventListener('click', resetStats);
-
     window.addEventListener('resize', () => {
         if (state.winningLine.length === 3) drawWinLine(state.winningLine);
     });
 
     renderBoard(null);
-    renderStatus(state.status, state.result);
+    renderStatus(state.status, resultLabel(state));
     renderStats(false);
     renderEnding();
     if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 120);

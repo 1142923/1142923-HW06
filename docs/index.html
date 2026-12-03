@@ -136,43 +136,5 @@
     </div>
 
     <script src="js/site.js"></script>
-    <script>
-        // 病例計時
-        const clock = document.getElementById('caseClock');
-        if (clock) {
-            let seconds = 0;
-            setInterval(() => {
-                seconds++;
-                const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
-                const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-                const ss = String(seconds % 60).padStart(2, '0');
-                clock.textContent = `${hh}:${mm}:${ss}`;
-            }, 1000);
-        }
-
-        // 載入戰績（localStorage）
-        function loadStats() {
-            try {
-                const raw = localStorage.getItem('ttt_stats_v2');
-                if (!raw) return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 };
-                return JSON.parse(raw);
-            } catch { return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 }; }
-        }
-
-        function renderStats() {
-            const s = loadStats();
-            document.getElementById('statSinglePlayer').textContent = s.singlePlayerWins;
-            document.getElementById('statSingleComp').textContent = s.singleComputerWins;
-            document.getElementById('statSingleDraw').textContent = s.singleDraws;
-            document.getElementById('statTwoP1').textContent = s.twoPlayer1Wins;
-            document.getElementById('statTwoP2').textContent = s.twoPlayer2Wins;
-            document.getElementById('statTwoDraw').textContent = s.twoDraws;
-        }
-
-        document.getElementById('soundToggle')?.addEventListener('click', () => Sound.toggleSfx());
-        document.getElementById('musicToggle')?.addEventListener('click', () => Sound.toggleMusic());
-
-        renderStats();
-    </script>
 </body>
 </html>
