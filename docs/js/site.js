@@ -534,10 +534,13 @@
     }
 
     const urlParams = new URLSearchParams(window.location.search);
-    const initialMode = urlParams.get('mode') === Two ? Two : Single;
+    const modeParam = urlParams.get('mode');
+    const initialMode = modeParam === Two ? Two : Single;
     let state = loadState();
-    if (!state || !Array.isArray(state.winningLine) || typeof state.board !== 'string' || state.board.length !== 9) {
+    // 從首頁帶 mode 參數進來，或舊資料損毀時，一律開新局
+    if (modeParam || !state || !Array.isArray(state.winningLine) || typeof state.board !== 'string' || state.board.length !== 9) {
         state = newState(initialMode);
+        saveState(state);
     }
     let stats = loadStats();
     let busy = false;
