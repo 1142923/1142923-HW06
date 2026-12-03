@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>1142923-HW06 - 手術中</title>
+    <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+    <div class="chart-shell game-shell">
+        <header class="chart-header compact">
+            <div>
+                <div class="case-id">CASE #HW06</div>
+                <div class="chart-kicker">手術室 · 病歷記錄中</div>
+                <div class="patient-line">蘇阿琳 · 1142923 · A 流</div>
+            </div>
+            <div class="barcode" aria-hidden="true"></div>
+            <div class="chart-clock"><span id="caseClock">00:00:00</span><small id="modeLabel">1P SURGERY</small></div>
+        </header>
+
+        <div class="chart-body">
+            <div class="status-bar" id="statusBar" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-text" id="statusText">主治醫師先手（✕）。病毒（○）待命。</span>
+                <span class="result-badge" id="resultBadge"></span>
+            </div>
+
+            <div class="ending-card" id="endingCard" hidden aria-live="polite">
+                <strong id="endingTitle"></strong>
+                <p id="endingText"></p>
+            </div>
+
+            <div class="game-main">
+                <section class="film-panel" aria-label="X 光片棋盤">
+                    <div class="film-frame">
+                        <div class="film-meta"><span>X-RAY / TIC-TAC-TOE</span><span>CASE #HW06</span></div>
+                        <div class="board" id="board" role="grid" aria-label="井字棋 X 光片">
+                            <button class="cell" type="button" data-cell="0" role="gridcell" aria-label="第 A1 格，空白"><span class="coord">A1</span></button>
+                            <button class="cell" type="button" data-cell="1" role="gridcell" aria-label="第 B1 格，空白"><span class="coord">B1</span></button>
+                            <button class="cell" type="button" data-cell="2" role="gridcell" aria-label="第 C1 格，空白"><span class="coord">C1</span></button>
+                            <button class="cell" type="button" data-cell="3" role="gridcell" aria-label="第 A2 格，空白"><span class="coord">A2</span></button>
+                            <button class="cell" type="button" data-cell="4" role="gridcell" aria-label="第 B2 格，空白"><span class="coord">B2</span></button>
+                            <button class="cell" type="button" data-cell="5" role="gridcell" aria-label="第 C2 格，空白"><span class="coord">C2</span></button>
+                            <button class="cell" type="button" data-cell="6" role="gridcell" aria-label="第 A3 格，空白"><span class="coord">A3</span></button>
+                            <button class="cell" type="button" data-cell="7" role="gridcell" aria-label="第 B3 格，空白"><span class="coord">B3</span></button>
+                            <button class="cell" type="button" data-cell="8" role="gridcell" aria-label="第 C3 格，空白"><span class="coord">C3</span></button>
+                            <svg class="win-wave" id="winWave" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">
+                                <polyline id="winPolyline" points=""></polyline>
+                            </svg>
+                        </div>
+                        <div class="film-foot"><span>✕ 交叉標記</span><span>○ 圈選標記</span></div>
+                    </div>
+                </section>
+
+                <div class="side-stack">
+                    <aside class="monitor" aria-label="心電圖監視器">
+                        <div class="monitor-head">
+                            <span class="monitor-title">ECG / LEAD II</span>
+                            <span class="monitor-live">● LIVE</span>
+                        </div>
+                        <canvas id="ecgCanvas" aria-label="即時心電圖"></canvas>
+                        <div class="vitals">
+                            <div><small>HR</small><strong id="hrValue">72</strong><em>BPM</em></div>
+                            <div><small>CASE</small><strong>HW06</strong><em>ACTIVE</em></div>
+                        </div>
+                        <p class="monitor-note">每次落子都會觸發心電圖尖峰；成功連線時波形會拉高。</p>
+                    </aside>
+
+                    <div class="patient-anim" aria-label="蘇阿琳像素動畫">
+                        <svg class="pixel-patient" viewBox="0 0 240 96" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="patientPixelTitle">
+                            <title id="patientPixelTitle">蘇阿琳躺床火柴人動畫</title>
+                            <rect x="0" y="0" width="240" height="96" fill="#fff5f7" />
+                            <g class="speech-bubble">
+                                <rect x="132" y="8" width="100" height="30" fill="#fff" stroke="#d46b8c" stroke-width="1" />
+                                <path d="M151 38V45L161 38" fill="#fff" stroke="#d46b8c" stroke-width="1" />
+                                <text x="139" y="21" font-size="7" fill="#d97a2b" font-family="monospace">一天一蘋果</text>
+                                <text x="139" y="32" font-size="7" fill="#d97a2b" font-family="monospace">醫生遠離我</text>
+                            </g>
+                            <rect x="10" y="78" width="220" height="6" fill="#d97a2b" />
+                            <rect x="20" y="84" width="6" height="10" fill="#c26c24" />
+                            <rect x="214" y="84" width="6" height="10" fill="#c26c24" />
+                            <rect x="22" y="52" width="42" height="18" fill="#fff" stroke="#d46b8c" stroke-width="1" />
+                            <g fill="none" stroke="#3f2a2a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="52" cy="55" r="10" fill="#fff" />
+                                <path d="M62 55H116" />
+                                <path d="M82 55L76 68" />
+                                <path d="M98 55L104 68" />
+                                <path d="M116 55L142 50" />
+                                <path d="M116 55L144 64" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-stats" id="gameStats">
+                <div><span id="statA">0</span><small id="statALabel">主治醫師</small></div>
+                <div><span id="statD">0</span><small>穩定</small></div>
+                <div><span id="statB">0</span><small id="statBLabel">病毒</small></div>
+            </div>
+
+            <div class="controls">
+                <button class="chart-btn" type="button" id="newGameBtn">⟲ 重新開刀</button>
+                <a class="chart-btn ghost" href="index.html">◀ 回病歷</a>
+                <button class="chart-btn" type="button" id="soundToggle">🔊 音效：開</button>
+                <button class="chart-btn alt" type="button" id="musicToggle">♫ 背景音樂：開</button>
+                <button class="chart-btn small" type="button" id="resetStatsBtn">清空戰績</button>
+            </div>
+        </div>
+
+        <footer class="chart-footer">CASE #HW06 · 蘇阿琳 · 1142923 · A 流 · SURGICAL RECORD / TIC-TAC-TOE</footer>
+    </div>
+
+    <div class="boot-overlay" id="bootOverlay">
+        <div class="boot-card">
+            <div class="boot-ward">
+                <svg class="pixel-ward" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="wardTitle2" shape-rendering="crispEdges">
+                    <title id="wardTitle2">住院病房像素動畫</title>
+                    <rect x="0" y="0" width="240" height="80" fill="#eaf6f8" />
+                    <g stroke="#bae6fd" stroke-width="1">
+                        <path d="M0 20H240M0 40H240M0 60H240M40 0V80M80 0V80M120 0V80M160 0V80M200 0V80" />
+                    </g>
+                    <rect x="10" y="8" width="38" height="26" fill="#dbeafe" stroke="#0b7285" stroke-width="2" />
+                    <path d="M29 8V34M10 21H48" stroke="#0b7285" stroke-width="1" />
+                    <rect class="ward-sun" x="14" y="12" width="6" height="6" fill="#22c55e" />
+                    <rect x="8" y="44" width="42" height="22" fill="#041016" stroke="#0b7285" stroke-width="2" />
+                    <polyline class="ward-ecg" points="10,55 16,55 19,49 22,61 25,55 32,55 35,51 38,58 41,55 48,55" fill="none" stroke="#22c55e" stroke-width="2" />
+                    <rect x="56" y="54" width="116" height="7" fill="#94a3b8" />
+                    <rect x="60" y="61" width="7" height="12" fill="#64748b" />
+                    <rect x="162" y="61" width="7" height="12" fill="#64748b" />
+                    <rect x="68" y="40" width="84" height="14" fill="#22c55e" />
+                    <rect x="68" y="40" width="84" height="3" fill="#16a34a" />
+                    <rect x="60" y="34" width="12" height="12" fill="#fde68a" stroke="#0b7285" stroke-width="1" />
+                    <rect x="63" y="38" width="2" height="2" fill="#0f172a" />
+                    <rect x="68" y="38" width="2" height="2" fill="#0f172a" />
+                    <rect x="190" y="16" width="2" height="48" fill="#64748b" />
+                    <rect x="181" y="12" width="18" height="12" fill="#bae6fd" stroke="#0b7285" stroke-width="1" />
+                    <path class="iv-drip" d="M190 24V38" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="2 3" />
+                    <g class="pixel-doctor">
+                        <rect x="116" y="16" width="12" height="14" fill="#fff" stroke="#0b7285" stroke-width="1" />
+                        <rect x="117" y="11" width="10" height="6" fill="#fde68a" />
+                        <rect x="119" y="13" width="2" height="2" fill="#0f172a" />
+                        <rect x="123" y="13" width="2" height="2" fill="#0f172a" />
+                        <rect x="114" y="30" width="16" height="4" fill="#0b7285" />
+                        <rect class="doc-leg-a" x="117" y="34" width="3" height="8" fill="#1e293b" />
+                        <rect class="doc-leg-b" x="124" y="34" width="3" height="8" fill="#1e293b" />
+                    </g>
+                    <g class="pixel-heart">
+                        <rect x="150" y="20" width="4" height="4" fill="#dc2626" />
+                        <rect x="156" y="20" width="4" height="4" fill="#dc2626" />
+                        <rect x="150" y="24" width="10" height="4" fill="#dc2626" />
+                        <rect x="152" y="28" width="6" height="3" fill="#dc2626" />
+                        <rect x="154" y="31" width="2" height="2" fill="#dc2626" />
+                    </g>
+                    <rect x="214" y="52" width="18" height="20" fill="#fff" stroke="#0b7285" stroke-width="1" />
+                    <path d="M217 58H229M217 62H229M217 66H225" stroke="#94a3b8" stroke-width="1" />
+                </svg>
+            </div>
+            <div class="boot-story" aria-live="polite">
+                <strong>術前小節 · 第二段</strong>
+                <p>監視器忽然嗶了一聲。蘇阿琳低頭看見 X 光片上多了三個空格，病毒正沿著格子悄悄移動。她把點滴調高一格，對著螢幕說：「希望教授不要當掉我」</p>
+            </div>
+            <div class="boot-pixel-bar" aria-hidden="true"></div>
+            <p class="boot-line">病歷載入中 · CASE #HW06</p>
+            <div class="boot-case">CASE #HW06</div>
+            <p class="boot-role">病號 蘇阿琳 · 身份證 1142923 · A 流</p>
+            <p class="boot-role">主治醫師 ✕ / 病毒 ○</p>
+            <button class="boot-btn" type="button" id="startOpBtn">▶ 開始手術 / START OPERATION</button>
+        </div>
+    </div>
+
+    <script src="js/site.js"></script>
+    <script>
+        // ==================== 遊戲常數與規則（原 GameService.cs 邏輯）====================
+        const Empty = ' ';
+        const Cross = 'X';
+        const Circle = 'O';
+        const Single = 'single';
+        const Two = 'two';
+
+        const WinLines = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function getWinner(board) {
+            for (const line of WinLines) {
+                const a = board[line[0]];
+                if (a !== Empty && a === board[line[1]] && a === board[line[2]]) return a;
+            }
+            return Empty;
+        }
+
+        function findWinningLine(board) {
+            for (const line of WinLines) {
+                const a = board[line[0]];
+                if (a !== Empty && a === board[line[1]] && a === board[line[2]]) return [...line];
+            }
+            return [];
+        }
+
+        function isFull(board) {
+            return board.every(c => c !== Empty);
+        }
+
+        function evaluate(board) {
+            const winner = getWinner(board);
+            if (winner !== Empty) return { winner: winner, line: findWinningLine(board) };
+            if (isFull(board)) return { winner: 'draw', line: [] };
+            return { winner: '', line: [] };
+        }
+
+        // Minimax：病毒（○）完美防守
+        function bestMove(board) {
+            let bestScore = -Infinity;
+            let bestMoveIdx = -1;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] !== Empty) continue;
+                board[i] = Circle;
+                const score = minimax(board, 0, false);
+                board[i] = Empty;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMoveIdx = i;
+                }
+            }
+            return bestMoveIdx;
+        }
+
+        function minimax(board, depth, maximizing) {
+            const winner = getWinner(board);
+            if (winner === Circle) return 10 - depth;
+            if (winner === Cross) return depth - 10;
+            if (isFull(board)) return 0;
+
+            if (maximizing) {
+                let best = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] !== Empty) continue;
+                    board[i] = Circle;
+                    best = Math.max(best, minimax(board, depth + 1, false));
+                    board[i] = Empty;
+                }
+                return best;
+            } else {
+                let best = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (board[i] !== Empty) continue;
+                    board[i] = Cross;
+                    best = Math.min(best, minimax(board, depth + 1, true));
+                    board[i] = Empty;
+                }
+                return best;
+            }
+        }
+
+        // ==================== 狀態管理（localStorage 代替 Session）====================
+        const STATE_KEY = 'ttt_state_v2';
+        const STATS_KEY = 'ttt_stats_v2';
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STATE_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch { return null; }
+        }
+
+        function saveState(state) {
+            localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        }
+
+        function loadStats() {
+            try {
+                const raw = localStorage.getItem(STATS_KEY);
+                if (!raw) return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 };
+                return JSON.parse(raw);
+            } catch { return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 }; }
+        }
+
+        function saveStats(stats) {
+            localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        }
+
+        function newState(mode) {
+            return {
+                board: '         ',
+                mode: mode === Two ? Two : Single,
+                turn: Cross,
+                gameOver: false,
+                winner: '',
+                winningLine: [],
+                lastMove: -1,
+                lastOpponentMove: -1,
+                status: mode === Two
+                    ? '玩家 1（✕）先手，請選擇一格。'
+                    : '主治醫師先手（✕）。病毒（○）待命。'
+            };
+        }
+
+        // ==================== 結果與結尾文字（原 Game.cshtml.cs 邏輯）====================
+        function resultLabel(state) {
+            if (!state.gameOver) return '';
+            if (state.winner === 'draw') return 'STABLE CONDITION';
+            if (state.mode === Two) return 'OPERATION SUCCESSFUL';
+            return state.winner === 'X' ? 'OPERATION SUCCESSFUL' : 'OPERATION FAILED';
+        }
+
+        function endingLabel(state) {
+            if (!state.gameOver) return '';
+            if (state.winner === 'draw') return '蘇阿琳 · 術後小結：穩定觀察';
+            if (state.mode === Two) return '蘇阿琳 · 會診小結：手術成功';
+            return state.winner === 'X' ? '蘇阿琳 · 術後小結：手術成功' : '蘇阿琳 · 術後小結：病情變化';
+        }
+
+        function endingStoryText(state) {
+            if (!state.gameOver) return '';
+
+            if (state.winner === 'draw') {
+                return '九格全部標記，刀口與病毒僵持到最後。蘇阿琳的體溫維持在 37.5 度，心電圖穩定地跑著。主治醫師在病歷角落圈起一行字：「觀察中，暫不追加處置。」因為病情穩定，她忘記下禮拜出院隔天要考小考。明天再量一次體溫，若病毒沒有反撲，就能轉為普通病房追蹤。';
+            }
+
+            if (state.mode === Two) {
+                const winner = state.winner === 'X' ? '玩家 1' : '玩家 2';
+                return winner + '的標記連成三格，會診順利收尾。兩位醫師互相點頭，蘇阿琳的病毒快篩轉為陰性。她不只繼續住院，還得在病床上讀資料結構跟計算機網路。點滴還沒拔，她已先把課本翻到樹狀結構那一章。';
+            }
+
+            if (state.winner === 'X') {
+                return '刀口精準連線，病毒完全切除。蘇阿琳的體溫在傍晚降回 36.8 度，喉嚨也不痛了，病毒終於被壓住。主治醫師在病歷簽名：「病毒已清除，但仍要留院觀察。」她不只繼續住院，還得讀資料結構跟計算機網路，替下學期做準備。病歷上蓋下紅章，手術圓滿結束。';
+            }
+
+            return '病毒擴散速度超出預期，搶先佔滿棋盤。主治醫師接過器械完成縫合，蘇阿琳仍在發燒，心電圖的嗶聲急了起來。病歷上寫下「修訂醫囑」與「隔離觀察」，明早再開一次會診。她不只繼續住院，還得在隔離病房裡讀資料結構跟計算機網路。';
+        }
+
+        function endGame(state, winner, line, stats) {
+            state.gameOver = true;
+            state.winner = winner;
+            state.winningLine = line;
+            state.turn = ' ';
+
+            if (state.mode === Single) {
+                if (winner === 'X') {
+                    state.status = 'OPERATION SUCCESSFUL — 主治醫師完成手術。';
+                    stats.singlePlayerWins++;
+                } else if (winner === 'O') {
+                    state.status = 'OPERATION FAILED — 病毒擴散。';
+                    stats.singleComputerWins++;
+                } else {
+                    state.status = 'STABLE CONDITION — 平手，病況穩定。';
+                    stats.singleDraws++;
+                }
+            } else {
+                if (winner === 'X') {
+                    state.status = 'OPERATION SUCCESSFUL — 玩家 1 獲勝。';
+                    stats.twoPlayer1Wins++;
+                } else if (winner === 'O') {
+                    state.status = 'OPERATION SUCCESSFUL — 玩家 2 獲勝。';
+                    stats.twoPlayer2Wins++;
+                } else {
+                    state.status = 'STABLE CONDITION — 平手。';
+                    stats.twoDraws++;
+                }
+            }
+        }
+
+        // ==================== UI 狀態 ====================
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialMode = urlParams.get('mode') === Two ? Two : Single;
+
+        let state = loadState();
+        if (!state || state.board.trim() === '') {
+            state = newState(initialMode);
+            saveState(state);
+        }
+        let stats = loadStats();
+
+        let busy = false;
+
+        // ==================== DOM 元素 ====================
+        const boardEl = document.getElementById('board');
+        const cells = Array.from(document.querySelectorAll('.cell'));
+        const statusBar = document.getElementById('statusBar');
+        const statusText = document.getElementById('statusText');
+        const resultBadge = document.getElementById('resultBadge');
+        const winWave = document.getElementById('winWave');
+        const winPolyline = document.getElementById('winPolyline');
+        const modeLabel = document.getElementById('modeLabel');
+        const statEls = {
+            a: document.getElementById('statA'),
+            b: document.getElementById('statB'),
+            d: document.getElementById('statD'),
+            aLabel: document.getElementById('statALabel'),
+            bLabel: document.getElementById('statBLabel')
+        };
+
+        const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        const isTwo = () => state.mode === Two;
+        const nameOf = (mark) => {
+            if (mark === Cross) return isTwo() ? '玩家 1（✕）' : '主治醫師（✕）';
+            return isTwo() ? '玩家 2（○）' : '病毒（○）';
+        };
+
+        // ==================== 繪製 ====================
+        function renderBoard(previousBoard) {
+            cells.forEach((cell, index) => {
+                const mark = state.board[index];
+                const changed = previousBoard && previousBoard[index] !== mark;
+                const coord = cell.querySelector('.coord')?.textContent || String(index + 1);
+
+                cell.classList.remove('x', 'o', 'placed', 'winning');
+                if (mark === Cross) cell.classList.add('x');
+                if (mark === Circle) cell.classList.add('o');
+                if (changed && mark !== ' ') {
+                    void cell.offsetWidth;
+                    cell.classList.add('placed');
+                    setTimeout(() => cell.classList.remove('placed'), 420);
+                }
+                cell.setAttribute('aria-label', `第 ${coord} 格，${mark === ' ' ? '空白' : nameOf(mark)}`);
+            });
+            state.winningLine.forEach(i => cells[i]?.classList.add('winning'));
+        }
+
+        function renderStatus(message, result) {
+            statusText.textContent = message;
+            statusBar.classList.remove('success', 'failed', 'stable');
+            if (result === 'OPERATION SUCCESSFUL') statusBar.classList.add('success');
+            else if (result === 'OPERATION FAILED') statusBar.classList.add('failed');
+            else if (result === 'STABLE CONDITION') statusBar.classList.add('stable');
+            resultBadge.textContent = result || '';
+        }
+
+        function renderStats(animate) {
+            const s = stats;
+            const values = isTwo()
+                ? { a: s.twoPlayer1Wins, b: s.twoPlayer2Wins, d: s.twoDraws }
+                : { a: s.singlePlayerWins, b: s.singleComputerWins, d: s.singleDraws };
+
+            statEls.aLabel.textContent = isTwo() ? '玩家 1' : '主治醫師';
+            statEls.bLabel.textContent = isTwo() ? '玩家 2' : '病毒';
+            [['a', values.a], ['b', values.b], ['d', values.d]].forEach(([key, value]) => {
+                const el = statEls[key];
+                if (!el) return;
+                el.textContent = value;
+                if (animate) {
+                    el.classList.remove('bump');
+                    void el.offsetWidth;
+                    el.classList.add('bump');
+                }
+            });
+        }
+
+        function buildWavePoints() {
+            const points = [];
+            for (let x = 0; x <= 100; x += 2) {
+                let y = 15;
+                const m = x % 20;
+                if (m === 8) y = 10;
+                else if (m === 10) y = 2;
+                else if (m === 12) y = 28;
+                else if (m === 14) y = 11;
+                points.push(`${x},${y}`);
+            }
+            return points.join(' ');
+        }
+
+        function clearWinLine() {
+            winWave.classList.remove('show');
+            Ecg.setSustain(false);
+        }
+
+        function drawWinLine(line) {
+            clearWinLine();
+            if (!line || line.length !== 3) return;
+
+            const boardRect = boardEl.getBoundingClientRect();
+            const from = cells[line[0]].getBoundingClientRect();
+            const to = cells[line[2]].getBoundingClientRect();
+            const startX = from.left + from.width / 2 - boardRect.left;
+            const startY = from.top + from.height / 2 - boardRect.top;
+            const endX = to.left + to.width / 2 - boardRect.left;
+            const endY = to.top + to.height / 2 - boardRect.top;
+            const length = Math.hypot(endX - startX, endY - startY);
+            const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+
+            winPolyline.setAttribute('points', buildWavePoints());
+            const waveLength = Math.max(winPolyline.getTotalLength(), Math.ceil(length * 4));
+            winPolyline.style.setProperty('--wave-length', `${waveLength}`);
+            winPolyline.style.strokeDasharray = `${waveLength}`;
+            winPolyline.style.strokeDashoffset = `${waveLength}`;
+            winWave.style.left = `${startX}px`;
+            winWave.style.top = `${startY - 15}px`;
+            winWave.style.width = `${length}px`;
+            winWave.style.height = '30px';
+            winWave.style.transform = `rotate(${angle}deg)`;
+            void winWave.getBoundingClientRect();
+            winWave.classList.add('show');
+            Ecg.setSustain(false);
+        }
+
+        function applyData(newState, newStats) {
+            state = { ...state, ...newState };
+            stats = { ...stats, ...newStats };
+            saveState(state);
+            saveStats(stats);
+        }
+
+        function playOutcome(winner) {
+            if (!winner) return;
+            if (winner === 'draw') Sound.draw();
+            else if (isTwo() || winner === Cross) Sound.win();
+            else Sound.lose();
+        }
+
+        function renderEnding() {
+            const panel = document.getElementById('endingCard');
+            if (!panel) return;
+            panel.classList.remove('show', 'failed', 'stable');
+            if (!state.gameOver || !state.endingTitle || !state.endingStory) {
+                panel.hidden = true;
+                return;
+            }
+            const title = document.getElementById('endingTitle');
+            const body = document.getElementById('endingText');
+            if (title) title.textContent = state.endingTitle;
+            if (body) body.textContent = state.endingStory;
+            if (state.winner === 'draw') panel.classList.add('stable');
+            else if (state.winner === Circle && !isTwo()) panel.classList.add('failed');
+            panel.hidden = false;
+            void panel.offsetWidth;
+            panel.classList.add('show');
+        }
+
+        async function commit(newState, newStats) {
+            const previousBoard = state.board;
+            applyData(newState, newStats);
+            statusBar.classList.remove('thinking');
+            renderBoard(previousBoard);
+            renderStatus(state.status, resultLabel(state));
+            renderStats(true);
+            if (state.gameOver) setTimeout(renderEnding, 450);
+            else renderEnding();
+            if (modeLabel) modeLabel.textContent = isTwo() ? '2P CONSULT' : '1P SURGERY';
+
+            clearWinLine();
+            if (state.winningLine.length === 3) {
+                setTimeout(() => {
+                    drawWinLine(state.winningLine);
+                    Sound.whoosh();
+                    Ecg.lightning();
+                }, 130);
+            }
+
+            if (state.lastOpponentMove >= 0) {
+                Sound.opponent();
+                Ecg.pulse(0.7);
+                setTimeout(() => playOutcome(state.winner), 260);
+            } else {
+                playOutcome(state.winner);
+                Ecg.pulse(state.winner ? 1.5 : 0.4);
+            }
+        }
+
+        async function makeMove(index) {
+            if (busy || state.gameOver || state.board[index] !== ' ') return;
+            busy = true;
+            boardEl.classList.add('thinking');
+            statusBar.classList.add('thinking');
+            statusText.textContent = isTwo() ? '切換醫師中，請稍候…' : '病毒思考中…';
+            Sound.click();
+            Ecg.pulse(0.85);
+
+            try {
+                await delay(260);
+
+                const board = state.board.split('');
+                board[index] = state.turn;
+                const prevLastOpponent = state.lastOpponentMove;
+
+                const { winner, line } = evaluate(board);
+
+                let newState = {
+                    board: board.join(''),
+                    lastMove: index,
+                    lastOpponentMove: -1,
+                    winningLine: line,
+                    gameOver: winner !== '',
+                    winner: winner || '',
+                    turn: Cross
+                };
+                let newStats = { ...stats };
+
+                if (winner !== '') {
+                    endGame(newState, winner, line, newStats);
+                } else if (state.mode === Single) {
+                    const oppIdx = bestMove(board);
+                    board[oppIdx] = Circle;
+                    newState.lastOpponentMove = oppIdx;
+                    const { winner: w2, line: l2 } = evaluate(board);
+                    newState.winningLine = l2;
+                    newState.gameOver = w2 !== '';
+                    newState.winner = w2 || '';
+                    if (w2 !== '') {
+                        endGame(newState, w2, l2, newStats);
+                    } else {
+                        newState.turn = Cross;
+                        newState.status = '輪到主治醫師（✕），請選擇下一格。';
+                    }
+                } else {
+                    newState.turn = state.turn === Cross ? Circle : Cross;
+                    newState.status = newState.turn === Cross
+                        ? '輪到玩家 1（✕）。'
+                        : '輪到玩家 2（○）。';
+                }
+
+                await commit(newState, newStats);
+            } catch (error) {
+                statusBar.classList.remove('thinking');
+                statusText.textContent = '錯誤，請重新整理頁面。';
+                console.error(error);
+            } finally {
+                busy = false;
+                boardEl.classList.remove('thinking');
+                statusBar.classList.remove('thinking');
+            }
+        }
+
+        async function newGame() {
+            if (busy) return;
+            busy = true;
+            Sound.click();
+            Ecg.pulse(0.4);
+            try {
+                const ns = newState(state.mode);
+                const st = { ...stats };
+                await commit(ns, st);
+            } catch (error) {
+                statusText.textContent = '錯誤，請重新整理頁面。';
+                console.error(error);
+            } finally {
+                busy = false;
+            }
+        }
+
+        async function resetStats() {
+            if (busy) return;
+            busy = true;
+            Sound.click();
+            try {
+                const st = { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 };
+                await commit(state, st);
+            } catch (error) {
+                statusText.textContent = '錯誤，請重新整理頁面。';
+                console.error(error);
+            } finally {
+                busy = false;
+            }
+        }
+
+        // ==================== 初始化 ====================
+        cells.forEach((cell) => cell.addEventListener('click', () => makeMove(Number(cell.dataset.cell))));
+        document.getElementById('newGameBtn')?.addEventListener('click', newGame);
+        document.getElementById('resetStatsBtn')?.addEventListener('click', resetStats);
+
+        window.addEventListener('resize', () => {
+            if (state.winningLine.length === 3) drawWinLine(state.winningLine);
+        });
+
+        renderBoard(null);
+        renderStatus(state.status, resultLabel(state));
+        renderStats(false);
+        renderEnding();
+        if (state.winningLine.length === 3) setTimeout(() => drawWinLine(state.winningLine), 120);
+
+        // 時鐘
+        const clock = document.getElementById('caseClock');
+        if (clock) {
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
+                const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+                const ss = String(seconds % 60).padStart(2, '0');
+                clock.textContent = `${hh}:${mm}:${ss}`;
+            }, 1000);
+        }
+
+        // 音效按鈕
+        document.getElementById('soundToggle')?.addEventListener('click', () => Sound.toggleSfx());
+        document.getElementById('musicToggle')?.addEventListener('click', () => Sound.toggleMusic());
+
+        // 開場動畫按鈕
+        const startButton = document.getElementById('startOpBtn');
+        startButton?.addEventListener('click', () => {
+            Sound.begin();
+            const overlay = document.getElementById('bootOverlay');
+            if (!overlay) return;
+            const story = overlay.querySelector('.boot-story');
+            if (story && !story.classList.contains('show')) {
+                story.classList.add('show');
+                startButton.textContent = '▶ 進入手術室';
+                return;
+            }
+            overlay.classList.add('dismiss');
+            setTimeout(() => overlay.remove(), 400);
+        });
+    </script>
+</body>
+</html>

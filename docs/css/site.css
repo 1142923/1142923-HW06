@@ -1,0 +1,1011 @@
+:root {
+    --white: #f7fafc;
+    --blue: #0b7285;
+    --green: #22c55e;
+    --red: #dc2626;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --paper: #eef4f7;
+    --line: #cbd5e1;
+    --mono: "Courier New", Consolas, "Noto Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 24px 14px 40px;
+    color: var(--ink);
+    font-family: var(--mono);
+    background:
+        radial-gradient(circle at 12px 12px, rgba(220, 38, 38, .07) 0 2px, transparent 3px) 0 0 / 48px 48px,
+        linear-gradient(rgba(11, 114, 133, .06) 1px, transparent 1px) 0 0 / 26px 26px,
+        linear-gradient(90deg, rgba(11, 114, 133, .06) 1px, transparent 1px) 0 0 / 26px 26px,
+        repeating-linear-gradient(45deg, rgba(34, 197, 94, .035) 0 2px, transparent 2px 10px),
+        var(--white);
+}
+
+/* 底部像素脈絡帶 */
+body::before {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .5;
+    background: repeating-linear-gradient(90deg,
+        var(--green) 0 8px, transparent 8px 16px,
+        var(--blue) 16px 22px, transparent 22px 34px);
+    animation: bgMarch 2.4s steps(12) infinite;
+}
+
+/* ---------- 病歷外殼 ---------- */
+.chart-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+    overflow: hidden;
+}
+
+.chart-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 14px 22px;
+    color: #fff;
+    background: linear-gradient(90deg, #0b7285, #0e7490 60%, #155e75);
+}
+.chart-header.compact { padding: 12px 20px; }
+.case-id { font-size: 1.35rem; font-weight: 800; letter-spacing: .1em; }
+.chart-kicker { font-size: .68rem; letter-spacing: .14em; opacity: .82; }
+.barcode {
+    flex: 1;
+    max-width: 260px;
+    height: 34px;
+    margin-left: auto;
+    opacity: .7;
+    background: repeating-linear-gradient(90deg,
+        #fff 0 2px, transparent 2px 4px,
+        #fff 4px 5px, transparent 5px 9px,
+        #fff 9px 12px, transparent 12px 14px);
+}
+.chart-clock { text-align: right; font-variant-numeric: tabular-nums; }
+.chart-clock span { display: block; font-size: 1.08rem; font-weight: 700; }
+.chart-clock small { display: block; font-size: .64rem; opacity: .82; letter-spacing: .08em; }
+
+.chart-body {
+    position: relative;
+    padding: 24px 24px 24px 36px;
+    background: #fff;
+}
+/* 病歷左側裝訂紅線 + 右側打孔 */
+.chart-body::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, rgba(220, 38, 38, .42) 0 6px, transparent 6px 12px);
+}
+.chart-body::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    top: 14px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    box-shadow: 0 26px 0 #e2e8f0, 0 52px 0 #e2e8f0;
+}
+.chart-footer {
+    padding: 10px 22px;
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-size: .66rem;
+    letter-spacing: .12em;
+    text-align: center;
+}
+
+/* ---------- 首頁 ---------- */
+.chart-heading { margin-bottom: 16px; }
+.main-title {
+    display: inline-block;
+    margin: 0;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--red);
+    color: var(--blue);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900;
+    letter-spacing: .03em;
+}
+.sub-title { margin: 10px 0 6px; color: var(--green); font-weight: 700; letter-spacing: .14em; }
+.patient-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin: 10px auto 12px;
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid var(--blue);
+    color: #475569;
+    font-size: .78rem;
+}
+.patient-strip b { margin-right: 4px; color: var(--blue); }
+.patient-line { margin-top: 5px; color: var(--blue); font-size: .68rem; font-weight: 700; letter-spacing: .06em; }
+.lead { margin: 0; max-width: 760px; color: #475569; font-size: .86rem; line-height: 1.9; }
+.lead b { color: var(--blue); }
+
+/* 住院像素小動畫 */
+.ward-banner {
+    display: grid;
+    grid-template-columns: minmax(190px, 280px) minmax(0, 1fr);
+    grid-template-areas: "ward story" "caption story";
+    align-items: center;
+    gap: 12px 18px;
+    margin: 16px 0 22px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    background: #f4fafc;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+}
+.ward-banner > .pixel-ward { grid-area: ward; width: 100%; max-width: 280px; height: auto; }
+.ward-banner > .ward-caption { grid-area: caption; }
+.ward-banner > .ward-story { grid-area: story; min-width: 0; }
+.pixel-ward {
+    display: block;
+    width: 240px;
+    height: 80px;
+    flex: none;
+    image-rendering: pixelated;
+}
+.ward-caption strong { display: block; color: var(--blue); font-size: .82rem; letter-spacing: .08em; }
+.ward-caption span { display: block; margin-top: 6px; color: var(--muted); font-size: .72rem; line-height: 1.7; }
+
+/* A 流住院小故事（放在像素動畫後面） */
+.ward-story {
+    flex: 1;
+    min-width: 200px;
+    padding: 8px 10px;
+    background: #fff;
+    border-left: 2px solid var(--red);
+}
+.ward-story strong { display: block; color: var(--red); font-size: .82rem; letter-spacing: .08em; }
+.ward-story p { margin: 6px 0 0; color: #475569; font-size: .96rem; line-height: 1.9; }
+.boot-card .ward-story { margin-top: 12px; text-align: left; }
+
+/* 像素動畫零件 */
+.ward-sun { animation: pulse 1.6s steps(1) infinite; }
+.ward-ecg { stroke-dasharray: .28 .72; animation: wardEcg 1.4s linear infinite; }
+.iv-drip { animation: ivFlow 1s steps(3) infinite; }
+.pixel-doctor { transform-box: fill-box; transform-origin: center; animation: wardWalk 3.4s steps(8) infinite alternate; }
+.doc-leg-a, .doc-leg-b { transform-box: fill-box; transform-origin: top center; animation: legStep .5s steps(2) infinite alternate; }
+.doc-leg-b { animation-delay: .25s; }
+.pixel-heart { transform-box: fill-box; transform-origin: center; animation: heartBeat .9s steps(2) infinite; }
+
+.setup h2, .info-block h3 {
+    margin: 0 0 12px;
+    color: var(--blue);
+    font-size: .86rem;
+    letter-spacing: .14em;
+}
+.mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.mode-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    color: var(--ink);
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--blue);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.mode-card:hover, .mode-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--green);
+    box-shadow: 0 2px 6px rgba(11, 114, 133, .12);
+    outline: none;
+}
+.main-mode { border-left-color: var(--red); }
+.mode-tag { color: var(--red); font-size: .68rem; font-weight: 700; letter-spacing: .1em; }
+.main-mode + .mode-card .mode-tag { color: var(--blue); }
+.mode-icons { display: flex; align-items: center; gap: 14px; height: 32px; }
+.mode-icons em { color: var(--muted); font-size: .68rem; font-style: normal; }
+
+/* 首頁小圖示：圈圈叉叉 */
+.mode-icons i { font-style: normal; font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.icon-cross { color: var(--red); text-shadow: 2px 0 rgba(11, 114, 133, .3); }
+.icon-circle { color: var(--blue); text-shadow: 2px 0 rgba(34, 197, 94, .35); }
+
+.mode-card strong { font-size: 1rem; }
+.mode-card small { color: var(--muted); font-size: .76rem; line-height: 1.7; }
+.mode-cta {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 6px 12px;
+    background: var(--red);
+    color: #fff;
+    font-size: .74rem;
+    font-weight: 700;
+}
+.mode-cta.ghost { background: var(--blue); }
+.locked-note { margin: 12px 0 0; color: var(--red); font-size: .74rem; }
+
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+.info-block { padding: 14px 16px; background: var(--paper); border-top: 1px solid var(--blue); }
+.info-block:nth-child(2) { border-top-color: var(--green); }
+.info-block ol { margin: 0; padding-left: 18px; color: #475569; font-size: .8rem; line-height: 1.95; }
+.info-block b { color: var(--blue); }
+.stat-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+.stat-table th { padding: 3px 0; color: var(--muted); font-weight: 400; text-align: left; }
+.stat-table td { padding: 3px 0; color: var(--blue); font-weight: 800; text-align: right; }
+.stat-table tr.sep th, .stat-table tr.sep td { padding-top: 8px; border-top: 1px dashed var(--line); }
+
+.chart-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.chart-hint { color: var(--muted); font-size: .7rem; }
+
+/* ---------- 按鈕 ---------- */
+.chart-btn {
+    display: inline-block;
+    padding: 8px 14px;
+    color: #fff;
+    background: var(--blue);
+    border: 1px solid var(--blue);
+    font-family: var(--mono);
+    font-size: .78rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.chart-btn:hover { background: var(--green); border-color: var(--green); }
+.chart-btn:active { transform: translateY(1px); box-shadow: none; }
+.chart-btn.alt { background: #fff; color: var(--blue); }
+.chart-btn.alt:hover { background: rgba(11, 114, 133, .1); color: var(--blue); border-color: var(--blue); }
+.chart-btn.ghost { background: #fff; color: var(--blue); }
+.chart-btn.ghost:hover { background: var(--blue); color: #fff; }
+.chart-btn.small { padding: 5px 9px; font-size: .7rem; }
+
+/* ---------- 遊戲頁 ---------- */
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--blue);
+}
+.status-dot {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, .12);
+}
+.status-text { flex: 1; font-size: .86rem; font-weight: 700; }
+.result-badge {
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .66rem;
+    letter-spacing: .08em;
+}
+.result-badge:empty { display: none; }
+.status-bar.success { border-left-color: var(--green); }
+.status-bar.success .result-badge { color: var(--green); border-color: var(--green); background: rgba(34, 197, 94, .09); }
+.status-bar.failed { border-left-color: var(--red); }
+.status-bar.failed .result-badge { color: var(--red); border-color: var(--red); background: rgba(220, 38, 38, .08); }
+.status-bar.stable { border-left-color: #ca8a04; }
+.status-bar.stable .result-badge { color: #a16207; border-color: #ca8a04; background: rgba(202, 138, 4, .1); }
+.status-bar.thinking .status-dot { animation: pulse .4s steps(1) infinite; }
+
+.game-main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr); gap: 18px; margin-top: 18px; align-items: start; }
+.film-panel { padding: 12px; background: var(--paper); border: 1px solid var(--line); }
+.film-frame {
+    position: relative;
+    background: radial-gradient(circle at 45% 35%, #fff 0%, #e0f2fe 68%, #bfdbfe 100%);
+    border: 10px solid #fff;
+    outline: 1px solid var(--line);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, .08), inset 0 0 18px rgba(11, 114, 133, .06);
+}
+.film-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(11, 114, 133, .035) 3px 4px);
+}
+.film-meta, .film-foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    color: var(--blue);
+    font-size: .62rem;
+    letter-spacing: .1em;
+}
+
+.board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    aspect-ratio: 1;
+    padding: 10px;
+    background: rgba(255, 255, 255, .5);
+    border-top: 1px solid rgba(11, 114, 133, .25);
+    border-bottom: 1px solid rgba(11, 114, 133, .25);
+}
+.cell {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(11, 114, 133, .3);
+    cursor: pointer;
+    background:
+        linear-gradient(to right, transparent calc(50% - .5px), rgba(11, 114, 133, .22) 50%, transparent calc(50% + .5px)),
+        linear-gradient(to bottom, transparent calc(50% - .5px), rgba(11, 114, 133, .22) 50%, transparent calc(50% + .5px)),
+        linear-gradient(135deg, #fff, #f1f5f9);
+    transition: border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+}
+.cell .coord {
+    position: absolute;
+    left: 6px;
+    top: 5px;
+    z-index: 1;
+    color: rgba(11, 114, 133, .55);
+    font-size: .62rem;
+    font-weight: 700;
+}
+.cell:hover:not(.x):not(.o) {
+    transform: scale(1.025);
+    border-color: var(--green);
+    box-shadow: inset 0 0 12px rgba(34, 197, 94, .1);
+}
+.cell:focus-visible { outline: 2px solid var(--red); outline-offset: -3px; }
+.cell.x, .cell.o { cursor: default; }
+.board.thinking .cell:not(.x):not(.o) { pointer-events: none; opacity: .58; }
+
+/* ✕ = 病歷紅叉（手術標記） */
+.cell.x::before, .cell.x::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 2;
+    width: 66%;
+    height: 6px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #dc2626, #991b1b);
+    box-shadow: 0 1px 2px rgba(220, 38, 38, .18);
+}
+.cell.x::before { transform: translate(-50%, -50%) rotate(45deg); }
+.cell.x::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.cell.x.placed::before { animation: crossA .28s steps(4) both; }
+.cell.x.placed::after { animation: crossB .28s steps(4) both; }
+
+/* ○ = 手術藍圓圈（圈選標記） */
+.cell.o::before {
+    content: "";
+    position: absolute;
+    inset: 17%;
+    z-index: 2;
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(11, 114, 133, .08), inset 0 0 6px rgba(11, 114, 133, .06);
+}
+.cell.o::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    width: 26%;
+    height: 26%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(220, 38, 38, .35);
+    border-radius: 50%;
+    background:
+        linear-gradient(var(--red), var(--red)) center / 100% 2px no-repeat,
+        linear-gradient(var(--red), var(--red)) center / 2px 100% no-repeat;
+}
+.cell.o.placed::before { animation: circleIn .34s steps(5) both; }
+.cell.o.placed::after { animation: circleCore .34s steps(5) both; }
+
+.cell.winning { animation: cellPulse .7s ease-in-out infinite alternate; }
+
+.win-wave {
+    position: absolute;
+    z-index: 6;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: left center;
+    transition: opacity .12s ease;
+}
+.win-wave.show { opacity: 1; animation: waveFlash .8s ease-out forwards; }
+.win-wave polyline {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+}
+.win-wave.show polyline { animation: drawWave .36s cubic-bezier(.2, .8, .2, 1) forwards; }
+
+/* ---------- 心電圖監視器 ---------- */
+.monitor {
+    padding: 14px;
+    color: #d1fae5;
+    background: #06131a;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-shadow: inset 0 0 18px rgba(34, 197, 94, .06);
+}
+.monitor-head { display: flex; justify-content: space-between; gap: 10px; font-size: .7rem; letter-spacing: .12em; }
+.monitor-title { color: #a5f3fc; font-weight: 700; }
+.monitor-live { color: var(--green); animation: pulse 1.2s steps(1) infinite; }
+#ecgCanvas {
+    display: block;
+    width: 100%;
+    height: 170px;
+    margin-top: 10px;
+    background: #041016;
+    border: 1px solid rgba(34, 197, 94, .25);
+}
+.vitals { display: flex; gap: 18px; margin-top: 12px; }
+.vitals > div { flex: 1; padding-top: 8px; border-top: 1px solid rgba(34, 197, 94, .25); }
+.vitals small, .vitals em { display: block; color: #6ee7b7; font-size: .6rem; font-style: normal; letter-spacing: .08em; }
+.vitals strong { color: #fff; font-size: 1.4rem; }
+.monitor-note { margin: 12px 0 0; color: #94a3b8; font-size: .68rem; line-height: 1.6; }
+
+.side-stack { display: flex; flex-direction: column; gap: 12px; }
+.patient-anim {
+    padding: 8px;
+    background: #f0fbff;
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+.pixel-patient {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+}
+.patient-eye { transform-box: fill-box; transform-origin: center; animation: patientBlink 3.2s steps(1) infinite; }
+.patient-hand { transform-box: fill-box; transform-origin: bottom center; animation: patientWave 1.1s steps(4) infinite alternate; }
+.patient-book { transform-box: fill-box; transform-origin: center; animation: bookBob 1.8s steps(2) infinite alternate; }
+.patient-blush { transform-box: fill-box; transform-origin: center; animation: blushPulse 1.6s steps(2) infinite alternate; }
+.speech-bubble { transform-box: fill-box; transform-origin: center; animation: bubbleFloat 2.4s steps(4) infinite alternate; }
+
+.game-stats { display: flex; justify-content: center; gap: 32px; margin: 18px 0; }
+.game-stats > div { display: flex; flex-direction: column; align-items: center; }
+.game-stats span { color: var(--blue); font-size: 1.6rem; font-weight: 800; }
+.game-stats span.bump { animation: bump .3s steps(4); }
+.game-stats small { color: var(--muted); font-size: .68rem; letter-spacing: .08em; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+/* ---------- 病歷結語（結尾故事） ---------- */
+.ending-card[hidden] { display: none; }
+.ending-card {
+    position: relative;
+    display: none;
+    margin: 14px 0 4px;
+    padding: 14px 18px 14px 22px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--green);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+.ending-card::before {
+    content: "CHAPTER 2 / 第二章 · 結尾病歷";
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: .62rem;
+    letter-spacing: .12em;
+}
+.ending-card.show { display: block; animation: endingPop .55s cubic-bezier(.2, .9, .25, 1.18) both; }
+.ending-card.show::before { animation: endingTagIn .3s .08s ease-out both; }
+.ending-card.show strong { animation: endingTitleIn .36s .12s ease-out both; }
+.ending-card.show p { animation: endingTextIn .44s .22s ease-out both; }
+.ending-card.failed { border-left-color: var(--red); }
+.ending-card.stable { border-left-color: #ca8a04; }
+.ending-card strong { display: block; color: var(--green); font-size: .92rem; letter-spacing: .08em; }
+.ending-card.failed strong { color: var(--red); }
+.ending-card.stable strong { color: #a16207; }
+.ending-card p { margin: 8px 0 0; color: #475569; font-size: .98rem; line-height: 1.9; }
+
+/* ---------- 開場像素動畫 ---------- */
+.boot-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(6, 19, 26, .88);
+    backdrop-filter: blur(3px);
+    transition: opacity .35s ease;
+}
+.boot-overlay.dismiss { opacity: 0; pointer-events: none; }
+.boot-card {
+    width: min(460px, 94vw);
+    max-height: 94vh;
+    overflow-y: auto;
+    padding: 22px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .24);
+}
+.boot-ward {
+    margin: 0 auto 12px;
+    border: 1px solid var(--line);
+    background: #f4fafc;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+.boot-ward .pixel-ward { width: 100%; max-width: 360px; height: auto; }
+.boot-pixel-bar {
+    width: 240px;
+    height: 16px;
+    margin: 0 auto 14px;
+    background: repeating-linear-gradient(90deg, var(--green) 0 12px, var(--blue) 12px 16px);
+    clip-path: inset(0 100% 0 0);
+    image-rendering: pixelated;
+    animation: pixelLoad 1.1s steps(12) infinite;
+}
+.boot-line { margin: 0; color: var(--blue); font-size: .7rem; letter-spacing: .1em; }
+.boot-case { margin: 10px 0 4px; color: var(--red); font-size: 1.8rem; font-weight: 800; }
+.boot-role { margin: 0 0 18px; color: var(--muted); font-size: .82rem; }
+.boot-story {
+    display: none;
+    margin: 12px 0 14px;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid var(--pink);
+    text-align: left;
+}
+.boot-story.show { display: block; animation: endingPop .42s ease-out both; }
+.boot-story strong { display: block; color: var(--pink); font-size: .78rem; }
+.boot-story p { margin: 6px 0 0; color: #334155; font-size: .84rem; line-height: 1.8; }
+.boot-btn {
+    padding: 10px 16px;
+    color: #fff;
+    background: var(--red);
+    border: 1px solid var(--red);
+    font-family: var(--mono);
+    font-size: .82rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .08);
+}
+.boot-btn:hover { background: var(--green); border-color: var(--green); }
+.boot-card small { display: block; margin-top: 12px; color: var(--muted); font-size: .66rem; }
+
+/* ---------- 動畫 ---------- */
+@keyframes bgMarch { to { background-position: 34px 0; } }
+@keyframes pulse { 50% { opacity: .2; } }
+@keyframes pixelLoad { to { clip-path: inset(0 0 0 0); } }
+@keyframes wardEcg { to { stroke-dashoffset: -1; } }
+@keyframes ivFlow { to { stroke-dashoffset: -10; } }
+@keyframes wardWalk { from { transform: translateX(-7px); } to { transform: translateX(18px); } }
+@keyframes legStep { from { transform: skewX(-18deg); } to { transform: skewX(18deg); } }
+@keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    20% { transform: scale(1.18); }
+    40% { transform: scale(1); }
+    60% { transform: scale(1.12); }
+}
+@keyframes patientBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(.15); }
+}
+@keyframes patientWave {
+    from { transform: rotate(-18deg); }
+    to { transform: rotate(16deg); }
+}
+@keyframes bookBob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-2px); }
+}
+@keyframes blushPulse {
+    from { transform: scale(1); opacity: .8; }
+    to { transform: scale(1.12); opacity: 1; }
+}
+@keyframes bubbleFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(-3px); }
+}
+@keyframes crossA {
+    from { transform: translate(-50%, -50%) rotate(45deg) scale(.1); opacity: 0; }
+    to { transform: translate(-50%, -50%) rotate(45deg) scale(1); opacity: 1; }
+}
+@keyframes crossB {
+    from { transform: translate(-50%, -50%) rotate(-45deg) scale(.1); opacity: 0; }
+    to { transform: translate(-50%, -50%) rotate(-45deg) scale(1); opacity: 1; }
+}
+@keyframes circleIn {
+    from { transform: scale(.35) rotate(-40deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes circleCore {
+    from { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+    to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes cellPulse {
+    from { background-color: rgba(34, 197, 94, .04); }
+    to { background-color: rgba(220, 38, 38, .12); }
+}
+@keyframes drawWave {
+    from { stroke-dashoffset: var(--wave-length, 1000); }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes waveFlash {
+    0%, 62% { opacity: 1; }
+    100% { opacity: 0; }
+}
+@keyframes bump { 50% { transform: scale(1.22); } }
+@keyframes endingPop {
+    0% { opacity: 0; transform: translateY(18px) scale(.92); }
+    60% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes endingTagIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes endingTitleIn {
+    from { opacity: 0; transform: translateY(7px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes endingTextIn {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 樸素病歷風格：拿掉制式裝飾，只留紙本必要的線條 ---------- */
+body {
+    background: #eceef0;
+    color: #1f2937;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+.chart-shell {
+    border: 1px solid #d3d9df;
+    border-radius: 0;
+    box-shadow: none;
+}
+.chart-header,
+.chart-header.compact {
+    color: #1f2937;
+    background: #f2f4f6;
+    border-bottom: 1px solid #cbd5e1;
+}
+.case-id,
+.chart-kicker,
+.chart-footer,
+.chart-clock small,
+.status-text,
+.result-badge,
+.mode-tag,
+.mode-cta,
+.setup h2,
+.info-block h3,
+.ward-caption strong,
+.ward-caption span,
+.ward-story strong,
+.stat-table th,
+.stat-table td,
+.game-stats small,
+.monitor-title,
+.monitor-live,
+.monitor-note,
+.patient-line,
+.patient-strip,
+.ending-card::before,
+.ending-card strong,
+.boot-line,
+.boot-case,
+.boot-role,
+.chart-btn,
+.boot-btn {
+    letter-spacing: normal !important;
+}
+.case-id { font-size: 1rem; font-weight: 700; }
+.chart-kicker { color: #475569; font-size: .74rem; opacity: 1; }
+.barcode { display: none; }
+.chart-clock { color: #475569; }
+.chart-footer { background: #f7f8f9; color: #64748b; }
+
+.chart-heading { text-align: left; }
+.main-title {
+    color: #1f2937;
+    font-family: inherit;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: normal;
+    border-bottom: 1px solid #cbd5e1;
+}
+.lead b { color: #1f2937; }
+.patient-strip { justify-content: flex-start; background: #fff; border: 1px solid #d3d9df; }
+.patient-strip b { color: #334155; }
+
+.ward-banner { background: #fff; border: 1px solid #d3d9df; box-shadow: none; }
+.ward-caption strong { color: #334155; }
+.ward-caption span { color: #64748b; }
+.ward-story { background: #fff; border-left: 1px solid #cbd5e1; }
+.ward-story strong { color: #334155; font-weight: 700; }
+.ward-story p { color: #334155; }
+
+.mode-card { background: #fff; border: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; box-shadow: none; }
+.mode-card:hover, .mode-card:focus-visible { transform: none; box-shadow: none; border-color: #94a3b8; }
+.mode-tag { color: #475569; font-weight: 600; }
+.main-mode + .mode-card .mode-tag { color: #475569; }
+.mode-cta, .mode-cta.ghost { background: #eef1f3; color: #1f2937; font-weight: 600; }
+.info-block { background: #fff; border-top: 1px solid #cbd5e1; }
+.info-block b { color: #1f2937; }
+.stat-table td { color: #1f2937; }
+
+.chart-btn {
+    background: #fff;
+    color: #1f2937;
+    font-family: inherit;
+    border: 1px solid #94a3b8;
+    box-shadow: none;
+    font-weight: 600;
+}
+.chart-btn:hover,
+.chart-btn.alt:hover,
+.chart-btn.ghost:hover { background: #f1f5f9; color: #1f2937; border-color: #64748b; }
+.chart-btn.alt, .chart-btn.ghost { background: #fff; color: #1f2937; }
+.chart-btn:active { transform: none; }
+
+.status-bar { background: #fff; border: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; }
+.status-bar.success, .status-bar.failed, .status-bar.stable { border-left-color: #cbd5e1; }
+.status-dot { background: #64748b; box-shadow: none; }
+.status-text { font-weight: 600; }
+.result-badge,
+.status-bar.success .result-badge,
+.status-bar.failed .result-badge,
+.status-bar.stable .result-badge {
+    background: #fff;
+    border-color: #cbd5e1;
+    color: #475569;
+}
+
+.film-panel { background: #fff; border: 1px solid #d3d9df; }
+.film-frame { background: #f8fafc; border-width: 6px; outline-color: #cbd5e1; box-shadow: none; }
+.film-meta, .film-foot { color: #64748b; letter-spacing: normal; }
+.cell { border-color: #cbd5e1; background: #fff; }
+.cell:hover:not(.x):not(.o) { transform: none; box-shadow: none; border-color: #94a3b8; }
+.cell.x::before, .cell.x::after { box-shadow: none; }
+.cell.o::before, .cell.o::after { box-shadow: none; }
+.cell.winning { animation: none; background: #fff; }
+
+.monitor { background: #fff; color: #1f2937; border: 1px solid #cbd5e1; box-shadow: none; }
+.monitor-head { border-bottom-color: #e2e8f0; }
+.monitor-title, .monitor-live { color: #64748b; }
+.vitals strong { color: #1f2937; }
+.vitals small, .vitals em { color: #64748b; letter-spacing: normal; }
+.monitor-note { color: #64748b; }
+
+.patient-anim { background: #fff; border: 1px solid #d3d9df; box-shadow: none; }
+.game-stats span { color: #1f2937; }
+.game-stats small { color: #64748b; }
+
+.ending-card { background: #fff; border: 1px solid #cbd5e1; border-left: 1px solid #cbd5e1; box-shadow: none; }
+.ending-card.failed, .ending-card.stable { border-left-color: #cbd5e1; }
+.ending-card::before { content: "病歷結語"; color: #64748b; font-weight: 400; }
+.ending-card strong,
+.ending-card.failed strong,
+.ending-card.stable strong { color: #1f2937; }
+.ending-card p { color: #334155; }
+
+.boot-overlay { background: rgba(247, 248, 250, .97); backdrop-filter: none; }
+.boot-card { border: 1px solid #cbd5e1; background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, .12); }
+.boot-ward { border: 1px solid #cbd5e1; background: #fff; box-shadow: none; }
+.boot-line { color: #475569; }
+.boot-case { color: #1f2937; font-weight: 700; }
+.boot-role { color: #475569; }
+.boot-btn { background: #fff; color: #1f2937; font-family: inherit; border: 1px solid #94a3b8; box-shadow: none; font-weight: 600; }
+.boot-btn:hover { background: #f1f5f9; color: #1f2937; border-color: #64748b; }
+
+/* ---------- 粉色與橘色點綴（保持細線與紙本感） ---------- */
+:root {
+    --pink: #d46b8c;
+    --orange: #d97a2b;
+}
+.chart-header,
+.chart-header.compact { background: #fff5f7; border-bottom-color: var(--pink); }
+.case-id { color: var(--orange); }
+.chart-kicker { color: var(--pink); }
+.chart-clock { color: var(--orange); }
+.main-title { color: var(--orange); border-bottom-color: var(--pink); }
+.lead b { color: var(--orange); }
+
+.patient-strip { border-color: var(--pink); }
+.patient-strip b { color: var(--orange); }
+.ward-banner { background: #fff8f6; border-color: var(--pink); }
+.ward-caption strong { color: var(--orange); }
+.ward-story { border-left-color: var(--pink); }
+.ward-story strong { color: var(--pink); }
+
+.mode-card:hover, .mode-card:focus-visible { border-color: var(--orange); }
+.mode-tag, .main-mode + .mode-card .mode-tag { color: var(--pink); }
+.mode-cta { background: var(--pink); color: #fff; }
+.mode-cta.ghost { background: var(--orange); }
+.info-block b { color: var(--orange); }
+.stat-table td { color: var(--orange); }
+
+.chart-btn { background: var(--orange); border-color: var(--orange); color: #fff; }
+.chart-btn:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+.chart-btn.alt, .chart-btn.ghost { background: #fff; color: var(--orange); border-color: var(--orange); }
+.chart-btn.alt:hover, .chart-btn.ghost:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+.status-bar { border-left-color: var(--pink); }
+.status-dot { background: var(--pink); box-shadow: 0 0 0 2px rgba(212, 107, 140, .14); }
+.status-bar.success .result-badge { color: var(--pink); border-color: var(--pink); }
+.status-bar.failed .result-badge { color: var(--orange); border-color: var(--orange); }
+
+.film-meta, .film-foot { color: var(--orange); }
+.cell:hover:not(.x):not(.o) { border-color: var(--orange); }
+.cell.x::before, .cell.x::after { background: var(--orange); }
+.cell.o::before { border-color: var(--pink); }
+.cell.o::after { border-color: var(--pink); }
+
+.monitor { border-color: var(--pink); }
+.monitor-title, .monitor-live { color: var(--orange); }
+.vitals strong { color: var(--orange); }
+.patient-anim { border-color: var(--orange); }
+.pixel-heart rect { fill: var(--pink); }
+
+.game-stats span { color: var(--orange); }
+.ending-card { border-left-color: var(--pink); }
+.ending-card::before { color: var(--pink); }
+.ending-card strong,
+.ending-card.failed strong,
+.ending-card.stable strong { color: var(--orange); }
+
+.chart-footer { color: var(--orange); }
+.boot-overlay { background: rgba(255, 245, 247, .97); }
+.boot-card { border-color: var(--pink); }
+.boot-line, .boot-role { color: var(--orange); }
+.boot-case { color: var(--pink); }
+.boot-btn { background: var(--pink); border-color: var(--pink); color: #fff; }
+.boot-btn:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+/* ---------- 統一字重 ---------- */
+body, body *, body *::before, body *::after { font-weight: 400 !important; }
+
+/* ---------- 立體棋盤與被人放上去的棋子 ---------- */
+.board {
+    padding: 12px;
+    border: 1px solid #e3c6d0;
+    border-bottom: 3px solid #e8c0cc;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #fff, #fdeef2);
+    box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, .95),
+        inset 0 -3px 8px rgba(150, 80, 100, .12),
+        0 10px 16px rgba(150, 80, 100, .14);
+    transform: perspective(900px) rotateX(3deg);
+}
+.cell {
+    border-radius: 8px;
+    border: 1px solid #ecd3da;
+    background: linear-gradient(160deg, #fffdfd, #fdeef2);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(150, 80, 100, .08);
+}
+.cell:hover:not(.x):not(.o) {
+    transform: translateY(-2px);
+    border-color: var(--orange);
+    box-shadow: 0 4px 8px rgba(217, 122, 43, .18), inset 0 1px 0 #fff;
+}
+.cell .coord { color: rgba(212, 107, 140, .75); }
+
+.cell.x, .cell.o { --tilt: -4deg; }
+.cell:nth-child(3n+2) { --tilt: 3deg; }
+.cell:nth-child(3n) { --tilt: -2deg; }
+.cell:nth-child(5) { --tilt: 5deg; }
+
+.cell.x::before,
+.cell.x::after,
+.cell.o::before,
+.cell.o::after {
+    transform: rotate(var(--tilt, 0deg));
+}
+.cell.x::before {
+    inset: 18%;
+    width: auto;
+    height: auto;
+    border: 2px solid var(--orange);
+    border-radius: 10px;
+    background: linear-gradient(160deg, #fff, #ffe8d6);
+    box-shadow: 0 4px 0 #c26c24, 0 6px 9px rgba(150, 80, 100, .22), inset 0 1px 0 #fff;
+}
+.cell.x::after {
+    inset: 18%;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    background:
+        linear-gradient(45deg, transparent 43%, var(--orange) 43% 57%, transparent 57%) center / 100% 100% no-repeat,
+        linear-gradient(-45deg, transparent 43%, var(--orange) 43% 57%, transparent 57%) center / 100% 100% no-repeat;
+    box-shadow: none;
+}
+.cell.o::before {
+    inset: 16%;
+    border: 2px solid var(--pink);
+    border-radius: 50%;
+    background: linear-gradient(160deg, #fff, #ffe4ee);
+    box-shadow: 0 4px 0 #b65c78, 0 6px 9px rgba(150, 80, 100, .2), inset 0 1px 0 #fff;
+}
+.cell.o::after {
+    inset: 25%;
+    width: auto;
+    height: auto;
+    border: 4px solid var(--pink);
+    border-radius: 50%;
+    background: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 0 rgba(255, 255, 255, .8);
+}
+.cell.x.placed::before,
+.cell.x.placed::after,
+.cell.o.placed::before,
+.cell.o.placed::after {
+    animation: tokenDrop .42s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.cell.winning { animation: none; background: #fff4f7; box-shadow: inset 0 0 0 2px var(--pink); }
+
+@keyframes tokenDrop {
+    0% { transform: translateY(-14px) scale(.75) rotate(var(--tilt, 0deg)); opacity: .2; }
+    60% { transform: translateY(2px) scale(1.04) rotate(var(--tilt, 0deg)); opacity: 1; }
+    100% { transform: translateY(0) scale(1) rotate(var(--tilt, 0deg)); opacity: 1; }
+}
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 860px) {
+    .game-main { grid-template-columns: 1fr; }
+    .monitor { order: 2; }
+}
+@media (max-width: 680px) {
+    body { padding: 12px 8px 28px; }
+    .chart-header { flex-wrap: wrap; gap: 10px; padding: 12px 14px; }
+    .barcode { order: 3; max-width: none; width: 100%; height: 24px; margin-left: 0; }
+    .chart-body { padding: 16px 14px 16px 26px; }
+    .chart-body::before { left: 12px; }
+    .chart-body::after { display: none; }
+    .ward-banner { grid-template-columns: 1fr; grid-template-areas: "ward" "caption" "story"; gap: 10px; }
+    .ward-banner > .pixel-ward { max-width: 300px; }
+    .mode-grid, .info-grid { grid-template-columns: 1fr; }
+    .chart-actions { gap: 8px; }
+    .game-stats { gap: 18px; }
+    .status-bar { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

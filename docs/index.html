@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7fafc" />
+    <title>1142923-HW06 - Surgical Record</title>
+    <link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+    <div class="chart-shell">
+        <header class="chart-header">
+            <div>
+                <div class="case-id">CASE #HW06</div>
+                <div class="chart-kicker">病房資工甲甲 · A 流觀察紀錄</div>
+            </div>
+            <div class="barcode" aria-hidden="true"></div>
+            <div class="chart-clock"><span id="caseClock">00:00:00</span><small>病例計時</small></div>
+        </header>
+
+        <div class="chart-body">
+            <div class="chart-heading">
+                <h1 class="main-title">1142923-HW06</h1>
+                <div class="patient-strip">
+                    <span><b>病號</b> 蘇阿琳</span>
+                    <span><b>身份證字號</b> 1142923</span>
+                    <span><b>診斷</b> A 型流感（A 流）</span>
+                </div>
+                <p class="lead">你是<b>主治醫師</b>，對手是<b>病毒</b>。切開棋盤、圈出病灶，在連成三格前完成這台手術。</p>
+            </div>
+
+            <div class="ward-banner">
+                <svg class="pixel-ward" viewBox="0 0 240 80" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="wardTitle" shape-rendering="crispEdges">
+                    <title id="wardTitle">住院病房像素動畫</title>
+                    <rect x="0" y="0" width="240" height="80" fill="#eaf6f8" />
+                    <g stroke="#bae6fd" stroke-width="1">
+                        <path d="M0 20H240M0 40H240M0 60H240M40 0V80M80 0V80M120 0V80M160 0V80M200 0V80" />
+                    </g>
+                    <rect x="10" y="8" width="38" height="26" fill="#dbeafe" stroke="#0b7285" stroke-width="2" />
+                    <path d="M29 8V34M10 21H48" stroke="#0b7285" stroke-width="1" />
+                    <rect class="ward-sun" x="14" y="12" width="6" height="6" fill="#22c55e" />
+                    <rect x="8" y="44" width="42" height="22" fill="#041016" stroke="#0b7285" stroke-width="2" />
+                    <polyline class="ward-ecg" points="10,55 16,55 19,49 22,61 25,55 32,55 35,51 38,58 41,55 48,55" fill="none" stroke="#22c55e" stroke-width="2" />
+                    <rect x="56" y="54" width="116" height="7" fill="#94a3b8" />
+                    <rect x="60" y="61" width="7" height="12" fill="#64748b" />
+                    <rect x="162" y="61" width="7" height="12" fill="#64748b" />
+                    <rect x="68" y="40" width="84" height="14" fill="#22c55e" />
+                    <rect x="68" y="40" width="84" height="3" fill="#16a34a" />
+                    <rect x="60" y="34" width="12" height="12" fill="#fde68a" stroke="#0b7285" stroke-width="1" />
+                    <rect x="63" y="38" width="2" height="2" fill="#0f172a" />
+                    <rect x="68" y="38" width="2" height="2" fill="#0f172a" />
+                    <rect x="190" y="16" width="2" height="48" fill="#64748b" />
+                    <rect x="181" y="12" width="18" height="12" fill="#bae6fd" stroke="#0b7285" stroke-width="1" />
+                    <path class="iv-drip" d="M190 24V38" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="2 3" />
+                    <g class="pixel-doctor">
+                        <rect x="116" y="16" width="12" height="14" fill="#fff" stroke="#0b7285" stroke-width="1" />
+                        <rect x="117" y="11" width="10" height="6" fill="#fde68a" />
+                        <rect x="119" y="13" width="2" height="2" fill="#0f172a" />
+                        <rect x="123" y="13" width="2" height="2" fill="#0f172a" />
+                        <rect x="114" y="30" width="16" height="4" fill="#0b7285" />
+                        <rect class="doc-leg-a" x="117" y="34" width="3" height="8" fill="#1e293b" />
+                        <rect class="doc-leg-b" x="124" y="34" width="3" height="8" fill="#1e293b" />
+                    </g>
+                    <g class="pixel-heart">
+                        <rect x="150" y="20" width="4" height="4" fill="#dc2626" />
+                        <rect x="156" y="20" width="4" height="4" fill="#dc2626" />
+                        <rect x="150" y="24" width="10" height="4" fill="#dc2626" />
+                        <rect x="152" y="28" width="6" height="3" fill="#dc2626" />
+                        <rect x="154" y="31" width="2" height="2" fill="#dc2626" />
+                    </g>
+                    <rect x="214" y="52" width="18" height="20" fill="#fff" stroke="#0b7285" stroke-width="1" />
+                    <path d="M217 58H229M217 62H229M217 66H225" stroke="#94a3b8" stroke-width="1" />
+                </svg>
+                <div class="ward-caption">
+                    <strong>蘇阿琳 / A 流住院觀察中</strong>
+                    <span>身份證字號 1142923。發燒、喉嚨痛，點滴與心電圖持續監測中。</span>
+                </div>
+                <div class="ward-story">
+                    <strong>住院小故事 · A 流</strong>
+                    <p>病房資工甲甲的蘇阿琳（身份證字號 1142923）確診 A 型流感，體溫衝到 39 度，喉嚨痛得連吞口水都皺眉。病毒躲在點滴與心電圖的縫隙裡，護理師每小時來量體溫，醫師在病歷上寫下「密切觀察」。她盯著監視器做鬼臉，心裡已經在想下學期要怎麼統治嘉義大學——只是還不知道，病毒已經先一步排好了棋盤。</p>
+                </div>
+            </div>
+
+            <section class="setup">
+                <h2>◀ 掛號 / 選擇會診模式 ▶</h2>
+                <div class="mode-grid">
+                    <a href="game.html?mode=single" class="mode-card main-mode">
+                        <span class="mode-tag">★ 繳交模式</span>
+                        <span class="mode-icons" aria-label="圈圈叉叉"><i class="icon-cross" aria-hidden="true">✕</i><em>VS</em><i class="icon-circle" aria-hidden="true">○</i></span>
+                        <strong>主治醫師 vs 病毒</strong>
+                        <small>你先手（✕） · 病毒後手（○）· Minimax 完美防守</small>
+                        <span class="mode-cta">進入手術室 ▶</span>
+                    </a>
+                    <a href="game.html?mode=two" class="mode-card">
+                        <span class="mode-tag">＋ 加值模式</span>
+                        <span class="mode-icons" aria-label="圈圈叉叉"><i class="icon-cross" aria-hidden="true">✕</i><em>VS</em><i class="icon-circle" aria-hidden="true">○</i></span>
+                        <strong>雙人同機會診</strong>
+                        <small>玩家 1 先手 ✕ · 玩家 2 後手 ○ · 同一台裝置輪流操作</small>
+                        <span class="mode-cta ghost">開始會診 ▶</span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="info-grid">
+                <div class="info-block">
+                    <h3>▶ 手術須知</h3>
+                    <ol>
+                        <li>輪流在 X 光片上選擇格子，<b>不可覆蓋</b>已標記的位置。</li>
+                        <li>自己的標記連成<b>三格</b>即完成手術。</li>
+                        <li>九格填滿且無人連線 → <b>STABLE CONDITION（平手）</b>。</li>
+                        <li>單人模式下病毒永不失敗，平手已是最好的結果。</li>
+                    </ol>
+                </div>
+                <div class="info-block">
+                    <h3>▶ 病歷戰績</h3>
+                    <table class="stat-table">
+                        <tbody>
+                            <tr><th>單人 · 主治醫師</th><td id="statSinglePlayer">0</td></tr>
+                            <tr><th>單人 · 病毒</th><td id="statSingleComp">0</td></tr>
+                            <tr><th>單人 · 穩定</th><td id="statSingleDraw">0</td></tr>
+                            <tr class="sep"><th>雙人 · 玩家 1</th><td id="statTwoP1">0</td></tr>
+                            <tr><th>雙人 · 玩家 2</th><td id="statTwoP2">0</td></tr>
+                            <tr><th>雙人 · 穩定</th><td id="statTwoDraw">0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="chart-actions">
+                <button id="soundToggle" class="chart-btn" type="button">🔊 音效：開</button>
+                <button id="musicToggle" class="chart-btn alt" type="button">♫ 背景音樂：開</button>
+            </div>
+        </div>
+
+        <footer class="chart-footer">CASE #HW06 · 蘇阿琳 · 1142923 · A 流 · SURGICAL RECORD / TIC-TAC-TOE</footer>
+    </div>
+
+    <script src="js/site.js"></script>
+    <script>
+        // 病例計時
+        const clock = document.getElementById('caseClock');
+        if (clock) {
+            let seconds = 0;
+            setInterval(() => {
+                seconds++;
+                const hh = String(Math.floor(seconds / 3600)).padStart(2, '0');
+                const mm = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+                const ss = String(seconds % 60).padStart(2, '0');
+                clock.textContent = `${hh}:${mm}:${ss}`;
+            }, 1000);
+        }
+
+        // 載入戰績（localStorage）
+        function loadStats() {
+            try {
+                const raw = localStorage.getItem('ttt_stats_v2');
+                if (!raw) return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 };
+                return JSON.parse(raw);
+            } catch { return { singlePlayerWins: 0, singleComputerWins: 0, singleDraws: 0, twoPlayer1Wins: 0, twoPlayer2Wins: 0, twoDraws: 0 }; }
+        }
+
+        function renderStats() {
+            const s = loadStats();
+            document.getElementById('statSinglePlayer').textContent = s.singlePlayerWins;
+            document.getElementById('statSingleComp').textContent = s.singleComputerWins;
+            document.getElementById('statSingleDraw').textContent = s.singleDraws;
+            document.getElementById('statTwoP1').textContent = s.twoPlayer1Wins;
+            document.getElementById('statTwoP2').textContent = s.twoPlayer2Wins;
+            document.getElementById('statTwoDraw').textContent = s.twoDraws;
+        }
+
+        document.getElementById('soundToggle')?.addEventListener('click', () => Sound.toggleSfx());
+        document.getElementById('musicToggle')?.addEventListener('click', () => Sound.toggleMusic());
+
+        renderStats();
+    </script>
+</body>
+</html>
