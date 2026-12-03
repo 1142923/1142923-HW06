@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+    <defs>
+        <style>
+            .title { font-family: "Courier New", monospace; font-size: 86px; font-weight: bold; fill: #d97a2b; }
+            .subtitle { font-family: "Courier New", monospace; font-size: 30px; letter-spacing: 6px; fill: #d46b8c; }
+            .label { font-family: "Courier New", monospace; font-size: 22px; fill: #64748b; }
+            .cell { fill: #fff; stroke: #e3c6d0; stroke-width: 3; }
+            .x-mark { stroke: #d97a2b; stroke-width: 14; stroke-linecap: round; fill: none; }
+            .o-mark { stroke: #d46b8c; stroke-width: 12; fill: none; }
+            .ecg { stroke: #22c55e; stroke-width: 4; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+        </style>
+    </defs>
+
+    <!-- 紙張背景 -->
+    <rect width="1200" height="630" fill="#fff5f7" />
+    <g stroke="#fde2e8" stroke-width="1">
+        <path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M0 300H1200M0 360H1200M0 420H1200M0 480H1200M0 540H1200M0 600H1200" />
+        <path d="M60 0V630M120 0V630M180 0V630M240 0V630M300 0V630M360 0V630M420 0V630M480 0V630M540 0V630M600 0V630M660 0V630M720 0V630M780 0V630M840 0V630M900 0V630M960 0V630M1020 0V630M1080 0V630M1140 0V630" />
+    </g>
+
+    <!-- 左側裝訂紅線 -->
+    <path d="M34 0V630" stroke="#d46b8c" stroke-width="2" stroke-dasharray="10 8" />
+
+    <!-- 標題 -->
+    <text class="title" x="80" y="120">1142923-HW06</text>
+    <text class="subtitle" x="84" y="166">TIC-TAC-TOE SURGICAL RECORD</text>
+    <text class="label" x="84" y="206">病號 蘇阿琳 · A 型流感 · 病毒 ○ 完美防守</text>
+
+    <!-- 中央井字棋盤（立體托盤感） -->
+    <g transform="translate(400, 230)">
+        <rect x="-16" y="-16" width="432" height="432" rx="18" fill="#fdeef2" stroke="#e8c0cc" stroke-width="3" />
+        <rect class="cell" x="0" y="0" width="128" height="128" rx="8" />
+        <rect class="cell" x="136" y="0" width="128" height="128" rx="8" />
+        <rect class="cell" x="272" y="0" width="128" height="128" rx="8" />
+        <rect class="cell" x="0" y="136" width="128" height="128" rx="8" />
+        <rect class="cell" x="136" y="136" width="128" height="128" rx="8" />
+        <rect class="cell" x="272" y="136" width="128" height="128" rx="8" />
+        <rect class="cell" x="0" y="272" width="128" height="128" rx="8" />
+        <rect class="cell" x="136" y="272" width="128" height="128" rx="8" />
+        <rect class="cell" x="272" y="272" width="128" height="128" rx="8" />
+
+        <!-- 棋子 -->
+        <g class="x-mark">
+            <path d="M36 36L92 92" /><path d="M92 36L36 92" />
+        </g>
+        <g class="o-mark">
+            <circle cx="332" cy="64" r="40" />
+        </g>
+        <g class="x-mark">
+            <path d="M172 172L228 228" /><path d="M228 172L172 228" />
+        </g>
+        <g class="o-mark">
+            <circle cx="336" cy="336" r="40" />
+        </g>
+    </g>
+
+    <!-- 右側心電圖 -->
+    <g transform="translate(880, 260)">
+        <rect x="0" y="0" width="280" height="140" fill="#041016" stroke="#d46b8c" stroke-width="3" rx="4" />
+        <polyline class="ecg" points="8,80 40,80 52,80 62,40 72,120 84,80 120,80 132,80 142,48 152,108 162,80 200,80 212,80 222,44 232,116 244,80 272,80" />
+        <text class="label" x="16" y="130" fill="#a5f3fc">ECG / LEAD II</text>
+    </g>
+
+    <!-- 底部標語 -->
+    <text class="label" x="80" y="600">點開連結 · 開始手術 · 病毒永不失敗</text>
+</svg>

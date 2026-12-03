@@ -1,4 +1,10 @@
+[![1142923-HW06 封面](https://1142923.github.io/1142923-HW06/cover.svg)](https://1142923.github.io/1142923-HW06/)
+
 # 1142923-HW06 — Surgical Record 井字棋
+
+> **🎮 [點這裡直接玩遊戲（免安裝）](https://1142923.github.io/1142923-HW06/)**
+>
+> 單人模式：`https://1142923.github.io/1142923-HW06/game.html?mode=single`　｜　雙人模式：`https://1142923.github.io/1142923-HW06/game.html?mode=two`
 
 以 **ASP.NET Core Web App (Razor Pages) / C#** 製作的井字棋網頁遊戲，風格為 **Surgical Record（手術病歷）**：病號為**蘇阿琳**（身份證字號 `1142923`），診斷為 **A 型流感（A 流）**；棋盤是 X 光片／病歷表，玩家是**主治醫師**，對手是**病毒**。
 

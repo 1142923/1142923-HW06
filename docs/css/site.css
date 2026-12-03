@@ -118,6 +118,20 @@ body::before {
     text-align: center;
 }
 
+/* ---------- 首頁封面（可點擊） ---------- */
+.cover-link { display: block; text-align: center; margin-bottom: 18px; }
+.cover-img {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid #d3d9df;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .08);
+    transition: opacity .16s ease;
+}
+.cover-link:hover .cover-img { opacity: .88; }
+
 /* ---------- 首頁 ---------- */
 .chart-heading { margin-bottom: 16px; }
 .main-title {
