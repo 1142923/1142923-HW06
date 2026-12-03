@@ -740,6 +740,7 @@
             const { winner, line } = evaluate(board);
 
             const newState = {
+                mode: state.mode,
                 board: board.join(''),
                 lastMove: index,
                 lastOpponentMove: -1,
